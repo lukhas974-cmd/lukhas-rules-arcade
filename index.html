@@ -12,151 +12,132 @@
 </head>
 <body>
   <header class="topbar">
-    <a class="brand" href="#" aria-label="Neon Arcade home">
+    <a class="brand" href="#" aria-label="Lukhas Rules home">
       <span class="brand-mark">L</span>
       <span>LUKHAS<span> RULES</span></span>
     </a>
-    <nav class="nav" aria-label="Main navigation">
-      <a class="active" href="#games">Games</a>
-      <a href="#web-search">Web search</a>
-    </nav>
-    <label class="search">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m21 21-4.35-4.35m1.35-5.15a6.5 6.5 0 1 1-13 0 6.5 6.5 0 0 1 13 0Z"/></svg>
-      <input id="searchInput" type="search" placeholder="Search games..." autocomplete="off">
-      <kbd>/</kbd>
-    </label>
-    <button class="privacy-button" id="privacySettingsButton" type="button" aria-label="Privacy settings" title="Privacy settings">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 3v5c0 4.6-2.9 8.2-7 10-4.1-1.8-7-5.4-7-10V6l7-3z"/><path d="M12 8v8M8 12h8"/></svg>
-    </button>
+    <span class="header-tag">GN MATH ARCADE</span>
   </header>
 
-  <main>
-    <section class="hero">
-      <div class="hero-copy">
-        <p class="eyebrow"><span></span> Featured game</p>
-        <h1>Classic <em>Arcade</em></h1>
-        <p>Play timeless favorites, rebuilt as free browser games for Lukhas Rules.</p>
-        <button class="play-button" data-game="snake">
-          <span>Play now</span>
-          <b>▶</b>
+  <div class="app-shell">
+    <aside class="site-sidebar" aria-label="Site sidebar">
+      <section class="sidebar-section">
+        <p class="sidebar-heading">SEARCH THE WEB</p>
+        <form class="sidebar-search-form" id="webSearchForm">
+          <label class="sr-only" for="webSearchQuery">Search the web</label>
+          <input id="webSearchQuery" type="search" placeholder="Type a search..." autocomplete="off" required>
+          <label class="sr-only" for="searchEngine">Search engine</label>
+          <select id="searchEngine" aria-label="Choose search engine">
+            <option value="google">Google</option>
+            <option value="duckduckgo">DuckDuckGo</option>
+            <option value="brave">Brave</option>
+            <option value="bing">Bing</option>
+          </select>
+          <button class="sidebar-search-button" type="submit">Search <span>↗</span></button>
+        </form>
+      </section>
+
+      <section class="sidebar-section">
+        <p class="sidebar-heading">GAMES</p>
+        <label class="game-filter">
+          <span aria-hidden="true">⌕</span>
+          <input id="searchInput" type="search" placeholder="Find a game..." autocomplete="off">
+        </label>
+        <nav class="category-nav" aria-label="Math game categories">
+          <button class="category-link active" data-filter="all"><span>✦</span> All math games <b>10</b></button>
+          <button class="category-link" data-filter="arithmetic"><span>＋</span> Arithmetic <b>4</b></button>
+          <button class="category-link" data-filter="fractions"><span>½</span> Fractions <b>1</b></button>
+          <button class="category-link" data-filter="algebra"><span>x²</span> Algebra <b>2</b></button>
+          <button class="category-link" data-filter="geometry"><span>△</span> Geometry <b>1</b></button>
+          <button class="category-link" data-filter="logic"><span>◈</span> Number logic <b>2</b></button>
+        </nav>
+      </section>
+
+      <section class="sidebar-section sidebar-settings">
+        <p class="sidebar-heading">SETTINGS</p>
+        <button class="settings-link" id="privacySettingsButton" type="button">
+          <span>⚙</span> Privacy & tab settings <b>›</b>
         </button>
-      </div>
-      <div class="hero-art" aria-hidden="true">
-        <div class="orbit orbit-one"></div>
-        <div class="orbit orbit-two"></div>
-        <div class="math-card card-a">SNAKE <b>↗</b></div>
-        <div class="math-card card-b">2048 <b>+</b></div>
-        <div class="math-card card-c">PONG <b>●</b></div>
-        <div class="core">★</div>
-      </div>
-    </section>
+      </section>
+      <p class="sidebar-footer">Pick a challenge. Beat your best.</p>
+    </aside>
 
-    <section class="games-section" id="games">
-      <div class="section-heading">
-        <div>
-          <p class="eyebrow"><span></span> Start playing</p>
-          <h2>Game library</h2>
+    <main>
+      <section class="hero math-hero">
+        <div class="hero-copy">
+          <p class="eyebrow"><span></span> Play. Learn. Level up.</p>
+          <h1>GN Math <em>Games</em></h1>
+          <p>Fast challenges, clever puzzles, and number games. Choose a mode and see how high you can score.</p>
+          <button class="play-button" data-game="quick">
+            <span>Start a challenge</span>
+            <b>▶</b>
+          </button>
         </div>
-      </div>
+        <div class="hero-art math-hero-art" aria-hidden="true">
+          <div class="orbit orbit-one"></div>
+          <div class="orbit orbit-two"></div>
+          <div class="math-card card-a">12 <b>× 8</b></div>
+          <div class="math-card card-b">x + 7 <b>= 19</b></div>
+          <div class="math-card card-c">¾ <b>+ ½</b></div>
+          <div class="core">π</div>
+        </div>
+      </section>
 
-      <div class="games-layout">
-        <aside class="category-sidebar" aria-label="Game categories">
-          <p class="sidebar-title">Categories</p>
-          <button class="category-link active" data-filter="all"><span>✦</span> All games <b>12</b></button>
-          <button class="category-link" data-filter="arcade"><span>◉</span> Arcade <b>4</b></button>
-          <button class="category-link" data-filter="puzzle"><span>▦</span> Puzzle <b>4</b></button>
-          <button class="category-link" data-filter="brain"><span>✎</span> Brain & words <b>4</b></button>
-          <div class="sidebar-note">Made for quick play.<br>No downloads needed.</div>
-        </aside>
+      <section class="games-section" id="games">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow"><span></span> Choose your mode</p>
+            <h2>Math game library</h2>
+          </div>
+          <span class="game-count">10 challenges</span>
+        </div>
+
         <div class="game-grid" id="gameGrid">
-        <article class="game-card" data-category="arcade" data-name="snake">
-          <div class="card-preview preview-snake-classic">
-            <div class="classic-snake"><i></i><i></i><i></i><i></i><b></b></div>
-            <button class="card-play" data-game="snake" aria-label="Play Snake">▶</button>
-          </div>
-          <div class="card-info"><div><h3>Snake</h3><p>Eat, grow, survive</p></div><span class="badge arcade">Arcade</span></div>
-        </article>
-
-        <article class="game-card" data-category="puzzle" data-name="2048 number merge">
-          <div class="card-preview preview-2048">
-            <div class="tiles-2048"><i>2</i><i>8</i><i>16</i><i>32</i></div>
-            <button class="card-play" data-game="2048" aria-label="Play 2048">▶</button>
-          </div>
-          <div class="card-info"><div><h3>2048</h3><p>Merge tiles to win</p></div><span class="badge puzzle">Puzzle</span></div>
-        </article>
-
-        <article class="game-card" data-category="puzzle" data-name="minesweeper mines">
-          <div class="card-preview preview-mines">
-            <div class="mine-art"><i>1</i><i>2</i><i>1</i><i>💣</i><i>1</i><i>1</i><i>2</i><i>1</i><i>1</i></div>
-            <button class="card-play" data-game="mines" aria-label="Play Minesweeper">▶</button>
-          </div>
-          <div class="card-info"><div><h3>Minesweeper</h3><p>Clear the board safely</p></div><span class="badge puzzle">Puzzle</span></div>
-        </article>
-
-        <article class="game-card" data-category="arcade" data-name="pong">
-          <div class="card-preview preview-pong">
-            <div class="pong-art"><i></i><b></b><i></i></div>
-            <button class="card-play" data-game="pong" aria-label="Play Pong">▶</button>
-          </div>
-          <div class="card-info"><div><h3>Pong</h3><p>First to 5 wins</p></div><span class="badge arcade">Arcade</span></div>
-        </article>
-        <article class="game-card" data-category="arcade" data-name="reaction rush reflex">
-          <div class="card-preview preview-reaction"><div class="reaction-art">TAP!</div><button class="card-play" data-game="reaction" aria-label="Play Reaction Rush">▶</button></div>
-          <div class="card-info"><div><h3>Reaction Rush</h3><p>Test your reflexes</p></div><span class="badge arcade">Arcade</span></div>
-        </article>
-        <article class="game-card" data-category="arcade" data-name="whack a tile">
-          <div class="card-preview preview-whack"><div class="whack-art"><i></i><i class="lit"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><button class="card-play" data-game="whack" aria-label="Play Whack-a-Tile">▶</button></div>
-          <div class="card-info"><div><h3>Whack-a-Tile</h3><p>Catch the bright tile</p></div><span class="badge arcade">Arcade</span></div>
-        </article>
-        <article class="game-card" data-category="puzzle" data-name="memory match">
-          <div class="card-preview preview-memory"><div class="memory-art"><span>◆</span><span>●</span><span>▲</span><span>◆</span></div><button class="card-play" data-game="memory" aria-label="Play Memory Match">▶</button></div>
-          <div class="card-info"><div><h3>Memory Match</h3><p>Find every pair</p></div><span class="badge puzzle">Puzzle</span></div>
-        </article>
-        <article class="game-card" data-category="puzzle" data-name="slide 15 sliding puzzle">
-          <div class="card-preview preview-slide"><div class="slide-art"><span>1</span><span>2</span><span>3</span><span>5</span></div><button class="card-play" data-game="slide" aria-label="Play Slide 15">▶</button></div>
-          <div class="card-info"><div><h3>Slide 15</h3><p>Put the numbers in order</p></div><span class="badge puzzle">Puzzle</span></div>
-        </article>
-        <article class="game-card" data-category="brain" data-name="math blitz arithmetic">
-          <div class="card-preview preview-math"><div class="math-art">8 × 7 <b>= 56</b></div><button class="card-play" data-game="math" aria-label="Play Math Blitz">▶</button></div>
-          <div class="card-info"><div><h3>Math Blitz</h3><p>Fast number challenge</p></div><span class="badge brain">Brain</span></div>
-        </article>
-        <article class="game-card" data-category="brain" data-name="word scramble">
-          <div class="card-preview preview-word"><div class="word-art"><span>W</span><span>O</span><span>R</span><span>D</span></div><button class="card-play" data-game="word" aria-label="Play Word Scramble">▶</button></div>
-          <div class="card-info"><div><h3>Word Scramble</h3><p>Unscramble the letters</p></div><span class="badge brain">Brain</span></div>
-        </article>
-        <article class="game-card" data-category="brain" data-name="simon sequence memory">
-          <div class="card-preview preview-simon"><div class="simon-art"><i></i><i></i><i></i><i></i></div><button class="card-play" data-game="simon" aria-label="Play Simon Sequence">▶</button></div>
-          <div class="card-info"><div><h3>Simon Sequence</h3><p>Repeat the pattern</p></div><span class="badge brain">Brain</span></div>
-        </article>
-        <article class="game-card" data-category="brain" data-name="tic tac toe">
-          <div class="card-preview preview-ttt"><div class="ttt-art"><span>×</span><span></span><span>○</span><span></span><span>×</span><span></span><span>○</span><span></span><span>×</span></div><button class="card-play" data-game="ttt" aria-label="Play Tic Tac Toe">▶</button></div>
-          <div class="card-info"><div><h3>Tic Tac Toe</h3><p>Challenge the computer</p></div><span class="badge brain">Brain</span></div>
-        </article>
+          <article class="game-card" data-category="arithmetic" data-name="quick calc mental arithmetic">
+            <div class="card-preview math-preview quick-preview"><div class="preview-equation">48 <b>÷</b> 6 <strong>= ?</strong></div><button class="card-play" data-game="quick" aria-label="Play Quick Calc">▶</button></div>
+            <div class="card-info"><div><h3>Quick Calc</h3><p>Race the clock. Type the answer.</p></div><span class="badge arithmetic">Speed</span></div>
+          </article>
+          <article class="game-card" data-category="arithmetic" data-name="multiplication rush times tables">
+            <div class="card-preview math-preview times-preview"><div class="times-art">7 <b>×</b> 8 <strong>?</strong></div><button class="card-play" data-game="times" aria-label="Play Multiplication Rush">▶</button></div>
+            <div class="card-info"><div><h3>Multiplication Rush</h3><p>Master your times tables.</p></div><span class="badge arithmetic">Multiply</span></div>
+          </article>
+          <article class="game-card" data-category="fractions" data-name="fraction frenzy fractions">
+            <div class="card-preview math-preview fractions-preview"><div class="fraction-art"><span>⅔</span><b>VS</b><span>¾</span></div><button class="card-play" data-game="fractions" aria-label="Play Fraction Frenzy">▶</button></div>
+            <div class="card-info"><div><h3>Fraction Frenzy</h3><p>Compare fractions at speed.</p></div><span class="badge fractions">Fractions</span></div>
+          </article>
+          <article class="game-card" data-category="algebra" data-name="algebra escape equations">
+            <div class="card-preview math-preview algebra-preview"><div class="algebra-art">3x + 4 <b>= 25</b></div><button class="card-play" data-game="algebra" aria-label="Play Algebra Escape">▶</button></div>
+            <div class="card-info"><div><h3>Algebra Escape</h3><p>Find x before time runs out.</p></div><span class="badge algebra">Algebra</span></div>
+          </article>
+          <article class="game-card" data-category="logic" data-name="sequence solver patterns number">
+            <div class="card-preview math-preview sequence-preview"><div class="sequence-art">3 · 6 · 12 · <b>?</b></div><button class="card-play" data-game="sequence" aria-label="Play Sequence Solver">▶</button></div>
+            <div class="card-info"><div><h3>Sequence Solver</h3><p>Spot the pattern. Fill the gap.</p></div><span class="badge logic">Logic</span></div>
+          </article>
+          <article class="game-card" data-category="logic" data-name="prime hunter primes">
+            <div class="card-preview math-preview prime-preview"><div class="prime-art"><span>29</span><b>PRIME?</b></div><button class="card-play" data-game="primes" aria-label="Play Prime Hunter">▶</button></div>
+            <div class="card-info"><div><h3>Prime Hunter</h3><p>Spot primes before the buzzer.</p></div><span class="badge logic">Logic</span></div>
+          </article>
+          <article class="game-card" data-category="geometry" data-name="area architect geometry shapes">
+            <div class="card-preview math-preview geometry-preview"><div class="geometry-art"><span></span><b>AREA</b></div><button class="card-play" data-game="geometry" aria-label="Play Area Architect">▶</button></div>
+            <div class="card-info"><div><h3>Area Architect</h3><p>Calculate area and perimeter.</p></div><span class="badge geometry">Geometry</span></div>
+          </article>
+          <article class="game-card" data-category="arithmetic" data-name="decimal dash decimals">
+            <div class="card-preview math-preview decimal-preview"><div class="decimal-art">$4.75 <b>+</b> $2.50</div><button class="card-play" data-game="decimals" aria-label="Play Decimal Dash">▶</button></div>
+            <div class="card-info"><div><h3>Decimal Dash</h3><p>Money math, quick and clean.</p></div><span class="badge arithmetic">Decimals</span></div>
+          </article>
+          <article class="game-card" data-category="arithmetic" data-name="percent blitz percentage">
+            <div class="card-preview math-preview percent-preview"><div class="percent-art"><strong>25%</strong><span>of 80 = ?</span></div><button class="card-play" data-game="percent" aria-label="Play Percent Blitz">▶</button></div>
+            <div class="card-info"><div><h3>Percent Blitz</h3><p>Crack percentages in a flash.</p></div><span class="badge arithmetic">Percent</span></div>
+          </article>
+          <article class="game-card" data-category="algebra" data-name="power play exponents squares">
+            <div class="card-preview math-preview powers-preview"><div class="powers-art">5<sup>2</sup> <b>= ?</b></div><button class="card-play" data-game="powers" aria-label="Play Power Play">▶</button></div>
+            <div class="card-info"><div><h3>Power Play</h3><p>Squares, cubes, exponents.</p></div><span class="badge algebra">Numbers</span></div>
+          </article>
         </div>
-      </div>
-    </section>
-
-    <section class="web-search" id="web-search">
-      <div class="section-heading">
-        <div>
-          <p class="eyebrow"><span></span> Search the web</p>
-          <h2>Search the web</h2>
-        </div>
-      </div>
-      <form class="web-search-form" id="webSearchForm">
-        <label class="sr-only" for="webSearchQuery">Search the web</label>
-        <input id="webSearchQuery" name="q" type="search" placeholder="Search anything..." autocomplete="off" required>
-        <label class="sr-only" for="searchEngine">Search engine</label>
-        <select id="searchEngine" aria-label="Choose search engine">
-          <option value="google">Google</option>
-          <option value="duckduckgo">DuckDuckGo</option>
-          <option value="brave">Brave</option>
-          <option value="bing">Bing</option>
-        </select>
-        <button class="play-button" type="submit">Search here <b>⌕</b></button>
-      </form>
-    </section>
-  </main>
+        <p class="empty-games" id="emptyGames" hidden>No math games match that search. Try another category or search.</p>
+      </section>
+    </main>
+  </div>
 
   <div class="modal privacy-modal" id="privacyModal" role="dialog" aria-modal="true" aria-labelledby="privacyTitle">
     <div class="modal-panel privacy-panel">
