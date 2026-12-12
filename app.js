@@ -164,32 +164,45 @@ document.getElementById("webSearchForm").addEventListener("submit", (event) => {
   window.location.assign(searchEngines[engineSelect.value] + encodeURIComponent(query));
 });
 
-const generatedAdjectives = [
-  "Neon", "Turbo", "Mystic", "Cosmic", "Wild", "Crystal", "Pixel", "Velvet",
-  "Electric", "Shadow", "Nova", "Golden", "Quantum", "Cyber", "Frost", "Rocket"
+const generatedModes = [
+  { key: "snake", title: "Neon Snake", category: "Arcade", icon: "🐍" },
+  { key: "space", title: "Space Blaster", category: "Shooter", icon: "🚀" },
+  { key: "breakout", title: "Brick Breaker", category: "Arcade", icon: "🧱" },
+  { key: "pong", title: "Pong", category: "Classic", icon: "🏓" },
+  { key: "flappy", title: "Flappy Flyer", category: "Skill", icon: "🐤" },
+  { key: "whack", title: "Whack Attack", category: "Quick", icon: "🔨" },
+  { key: "2048", title: "2048", category: "Puzzle", icon: "🔢" },
+  { key: "memory", title: "Memory Match", category: "Puzzle", icon: "🃏" },
+  { key: "ttt", title: "Tic-Tac-Toe", category: "Vs CPU", icon: "⭕" },
+  { key: "reaction", title: "Reaction Rush", category: "Reflex", icon: "⚡" },
+  { key: "simon", title: "Simon Says", category: "Memory", icon: "🎨" },
+  { key: "rps", title: "Rock Paper Scissors", category: "Vs CPU", icon: "✊" },
+  { key: "turbo", title: "Turbo Drift", category: "Racing", icon: "🏎️" },
+  { key: "fruit", title: "Fruit Frenzy", category: "Action", icon: "🍉" },
+  { key: "bubble", title: "Bubble Pop", category: "Arcade", icon: "🫧" },
+  { key: "lava", title: "Lava Leap", category: "Platform", icon: "🌋" },
+  { key: "maze", title: "Dungeon Dash", category: "Maze", icon: "🗝️" },
+  { key: "laser", title: "Laser Bounce", category: "Puzzle", icon: "🔦" },
+  { key: "tower", title: "Tower Stack", category: "Timing", icon: "🏗️" },
+  { key: "draw", title: "Quick Draw", category: "Reflex", icon: "🤠" },
+  { key: "color", title: "Color Clash", category: "Quick", icon: "🎯" },
+  { key: "night", title: "Night Watch", category: "Horror", icon: "👁️" },
+  { key: "rail", title: "Rail Runner", category: "Runner", icon: "🚆" }
 ];
-const generatedSubjects = [
-  "Dash", "Sprint", "Pop", "Blitz", "Rush", "Quest", "Bounce", "Jump",
-  "Strike", "Puzzle", "Drift", "Smash", "Chase", "Blast", "Orbit", "Maze"
-];
-const generatedIcons = ["★", "◆", "●", "▲", "⚡", "✦", "◈", "●"];
-const generatedCategories = ["arcade", "puzzle", "quick"];
 
 const generatedFragment = document.createDocumentFragment();
 for (let number = 1; number <= 1000; number += 1) {
-  const adjective = generatedAdjectives[(number - 1) % generatedAdjectives.length];
-  const subject = generatedSubjects[Math.floor((number - 1) / generatedAdjectives.length) % generatedSubjects.length];
-  const name = `${adjective} ${subject} ${number}`;
-  const category = generatedCategories[(number - 1) % generatedCategories.length];
-  const icon = generatedIcons[(number - 1) % generatedIcons.length];
+  const mode = generatedModes[(number - 1) % generatedModes.length];
+  const name = `${mode.title} Challenge ${String(number).padStart(3, "0")}`;
   const card = document.createElement("article");
   card.className = "game-card generated-card";
   card.dataset.category = "generated";
-  card.dataset.name = `${name} ${category} original browser game`;
+  card.dataset.name = `${name} ${mode.title} ${mode.category} challenge`;
   card.dataset.variant = String(number);
+  card.dataset.mode = mode.key;
   card.innerHTML = `
-    <div class="card-preview fun-preview generated-preview"><div class="game-art">${icon}</div><button class="card-play" data-game="generated-${number}" aria-label="Play ${name}">▶</button></div>
-    <div class="card-info"><div><h3>${name}</h3><p>Original challenge · set ${number}</p></div><span class="badge generated">${category}</span></div>
+    <div class="card-preview fun-preview generated-preview"><div class="game-art">${mode.icon}</div><button class="card-play" data-game="generated-${number}" aria-label="Play ${name}">▶</button></div>
+    <div class="card-info"><div><h3>${name}</h3><p>${mode.title} · challenge ${number}</p></div><span class="badge generated">${mode.category}</span></div>
   `;
   generatedFragment.appendChild(card);
 }
@@ -248,43 +261,12 @@ const gameStarts = {
 };
 
 function startGenerated(number) {
-  const adjectives = ["NEON", "COSMIC", "PIXEL", "TURBO", "FROST", "NOVA"];
-  const theme = adjectives[(number - 1) % adjectives.length];
-  const gridSize = 3 + (number % 3);
-  const seconds = 20 + (number % 11);
-  let score = 0, timeLeft = seconds, active = true, targetIndex = randomInt(0, gridSize * gridSize - 1);
-  const shell = gameShell(`
-    ${scoreLine(`${theme} SCORE`, 0)}
-    <div class="generated-clock">${timeLeft}s</div>
-    <div class="generated-target-board" style="grid-template-columns:repeat(${gridSize},1fr)">
-      ${Array.from({ length: gridSize * gridSize }, (_, index) => `<button class="generated-target" data-target="${index}" aria-label="Target ${index + 1}"></button>`).join("")}
-    </div>
-  `, `Challenge ${number}: hit the glowing target, then chase the next one.`);
-  const targets = [...shell.querySelectorAll(".generated-target")];
-  const renderTarget = () => {
-    targets.forEach((target, index) => target.classList.toggle("active", index === targetIndex));
-  };
-  targets.forEach((target, index) => target.addEventListener("click", () => {
-    if (!active || index !== targetIndex) {
-      if (active) gameMessage("Miss — keep chasing the glow.");
-      return;
-    }
-    score += 10;
-    setScore(score);
-    targetIndex = randomInt(0, targets.length - 1);
-    renderTarget();
-  }));
-  renderTarget();
-  const timer = setInterval(() => {
-    timeLeft -= 1;
-    shell.querySelector(".generated-clock").textContent = `${timeLeft}s`;
-    if (timeLeft <= 0) {
-      active = false;
-      clearInterval(timer);
-      gameMessage(`Time! ${score} points in challenge ${number}.`);
-    }
-  }, 1000);
-  gameCleanup = () => { active = false; clearInterval(timer); };
+  const mode = generatedModes[(number - 1) % generatedModes.length];
+  if (mode.key === "maze") {
+    startMaze(number);
+  } else {
+    gameStarts[mode.key]();
+  }
 }
 
 function openGame(game) {
@@ -1018,7 +1000,7 @@ function seededRandom(seed) {
   };
 }
 
-function startMaze() {
+function startMaze(initialLevel = 1) {
   let level = 1, player = { x: 1, y: 1 }, cells = [], nextLevelTimer;
   const size = 21;
   const shell = gameShell(`<div class="maze-toolbar"><label>LEVEL <input class="maze-level-input" type="number" min="1" max="10000" value="1"></label><button class="text-button maze-go">Go</button><span> / 10,000</span></div><div class="maze-board" role="grid" aria-label="Generated maze"></div><div class="game-controls maze-controls"><button data-move="up">↑</button><button data-move="left">←</button><button data-move="down">↓</button><button data-move="right">→</button></div>`, "Find the key and reach the exit. Every level has a generated maze.");
@@ -1074,7 +1056,7 @@ function startMaze() {
     move(...moves[button.dataset.move]);
   }));
   document.addEventListener("keydown", onKey);
-  generate(1);
+  generate(initialLevel);
   gameCleanup = () => { clearTimeout(nextLevelTimer); document.removeEventListener("keydown", onKey); };
 }
 
