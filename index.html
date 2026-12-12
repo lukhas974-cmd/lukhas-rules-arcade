@@ -16,7 +16,7 @@
       <span class="brand-mark">L</span>
       <span>LUKHAS<span> RULES</span></span>
     </a>
-    <span class="header-tag">GN MATH ARCADE</span>
+    <span class="header-tag">ARCADE MODE</span>
   </header>
 
   <div class="app-shell">
@@ -43,13 +43,11 @@
           <span aria-hidden="true">⌕</span>
           <input id="searchInput" type="search" placeholder="Find a game..." autocomplete="off">
         </label>
-        <nav class="category-nav" aria-label="Math game categories">
-          <button class="category-link active" data-filter="all"><span>✦</span> All math games <b>10</b></button>
-          <button class="category-link" data-filter="arithmetic"><span>＋</span> Arithmetic <b>4</b></button>
-          <button class="category-link" data-filter="fractions"><span>½</span> Fractions <b>1</b></button>
-          <button class="category-link" data-filter="algebra"><span>x²</span> Algebra <b>2</b></button>
-          <button class="category-link" data-filter="geometry"><span>△</span> Geometry <b>1</b></button>
-          <button class="category-link" data-filter="logic"><span>◈</span> Number logic <b>2</b></button>
+        <nav class="category-nav" aria-label="Game categories">
+          <button class="category-link active" data-filter="all"><span>✦</span> All games <b>12</b></button>
+          <button class="category-link" data-filter="arcade"><span>⚡</span> Arcade <b>6</b></button>
+          <button class="category-link" data-filter="puzzle"><span>◈</span> Puzzle <b>3</b></button>
+          <button class="category-link" data-filter="quick"><span>◉</span> Quick play <b>3</b></button>
         </nav>
       </section>
 
@@ -59,82 +57,90 @@
           <span>⚙</span> Privacy & tab settings <b>›</b>
         </button>
       </section>
-      <p class="sidebar-footer">Pick a challenge. Beat your best.</p>
+      <p class="sidebar-footer">Pick a game. Have fun.</p>
     </aside>
 
     <main>
-      <section class="hero math-hero">
+      <section class="hero arcade-hero">
         <div class="hero-copy">
-          <p class="eyebrow"><span></span> Play. Learn. Level up.</p>
-          <h1>GN Math <em>Games</em></h1>
-          <p>Fast challenges, clever puzzles, and number games. Choose a mode and see how high you can score.</p>
-          <button class="play-button" data-game="quick">
-            <span>Start a challenge</span>
+          <p class="eyebrow"><span></span> Your next favorite game</p>
+          <h1>Just <em>Play.</em></h1>
+          <p>Quick arcade hits, clever puzzles, and chaotic challenges. No lessons. Just games.</p>
+          <button class="play-button" data-game="space">
+            <span>Play Space Blaster</span>
             <b>▶</b>
           </button>
         </div>
-        <div class="hero-art math-hero-art" aria-hidden="true">
+        <div class="hero-art arcade-hero-art" aria-hidden="true">
           <div class="orbit orbit-one"></div>
           <div class="orbit orbit-two"></div>
-          <div class="math-card card-a">12 <b>× 8</b></div>
-          <div class="math-card card-b">x + 7 <b>= 19</b></div>
-          <div class="math-card card-c">¾ <b>+ ½</b></div>
-          <div class="core">π</div>
+          <div class="arcade-card card-a">SNAKE <b>↗</b></div>
+          <div class="arcade-card card-b">SPACE <b>✦</b></div>
+          <div class="arcade-card card-c">PONG <b>●</b></div>
+          <div class="core">★</div>
         </div>
       </section>
 
       <section class="games-section" id="games">
         <div class="section-heading">
           <div>
-            <p class="eyebrow"><span></span> Choose your mode</p>
-            <h2>Math game library</h2>
+            <p class="eyebrow"><span></span> Find your next obsession</p>
+            <h2>Game library</h2>
           </div>
-          <span class="game-count">10 challenges</span>
+          <span class="game-count">12 games</span>
         </div>
 
         <div class="game-grid" id="gameGrid">
-          <article class="game-card" data-category="arithmetic" data-name="quick calc mental arithmetic">
-            <div class="card-preview math-preview quick-preview"><div class="preview-equation">48 <b>÷</b> 6 <strong>= ?</strong></div><button class="card-play" data-game="quick" aria-label="Play Quick Calc">▶</button></div>
-            <div class="card-info"><div><h3>Quick Calc</h3><p>Race the clock. Type the answer.</p></div><span class="badge arithmetic">Speed</span></div>
+          <article class="game-card" data-category="arcade" data-name="snake neon snake slither">
+            <div class="card-preview fun-preview preview-snake"><div class="game-art snake-art">🐍</div><button class="card-play" data-game="snake" aria-label="Play Neon Snake">▶</button></div>
+            <div class="card-info"><div><h3>Neon Snake</h3><p>Eat, grow, and don't crash.</p></div><span class="badge arcade">Arcade</span></div>
           </article>
-          <article class="game-card" data-category="arithmetic" data-name="multiplication rush times tables">
-            <div class="card-preview math-preview times-preview"><div class="times-art">7 <b>×</b> 8 <strong>?</strong></div><button class="card-play" data-game="times" aria-label="Play Multiplication Rush">▶</button></div>
-            <div class="card-info"><div><h3>Multiplication Rush</h3><p>Master your times tables.</p></div><span class="badge arithmetic">Multiply</span></div>
+          <article class="game-card" data-category="arcade" data-name="space blaster shooter aliens">
+            <div class="card-preview fun-preview preview-space"><div class="game-art">🚀</div><button class="card-play" data-game="space" aria-label="Play Space Blaster">▶</button></div>
+            <div class="card-info"><div><h3>Space Blaster</h3><p>Blast the incoming asteroids.</p></div><span class="badge arcade">Shooter</span></div>
           </article>
-          <article class="game-card" data-category="fractions" data-name="fraction frenzy fractions">
-            <div class="card-preview math-preview fractions-preview"><div class="fraction-art"><span>⅔</span><b>VS</b><span>¾</span></div><button class="card-play" data-game="fractions" aria-label="Play Fraction Frenzy">▶</button></div>
-            <div class="card-info"><div><h3>Fraction Frenzy</h3><p>Compare fractions at speed.</p></div><span class="badge fractions">Fractions</span></div>
+          <article class="game-card" data-category="arcade" data-name="breakout brick breaker">
+            <div class="card-preview fun-preview preview-breakout"><div class="game-art">🧱</div><button class="card-play" data-game="breakout" aria-label="Play Brick Breaker">▶</button></div>
+            <div class="card-info"><div><h3>Brick Breaker</h3><p>Clear the wall. Keep the ball alive.</p></div><span class="badge arcade">Arcade</span></div>
           </article>
-          <article class="game-card" data-category="algebra" data-name="algebra escape equations">
-            <div class="card-preview math-preview algebra-preview"><div class="algebra-art">3x + 4 <b>= 25</b></div><button class="card-play" data-game="algebra" aria-label="Play Algebra Escape">▶</button></div>
-            <div class="card-info"><div><h3>Algebra Escape</h3><p>Find x before time runs out.</p></div><span class="badge algebra">Algebra</span></div>
+          <article class="game-card" data-category="arcade" data-name="pong table tennis">
+            <div class="card-preview fun-preview preview-pong"><div class="game-art">🏓</div><button class="card-play" data-game="pong" aria-label="Play Pong">▶</button></div>
+            <div class="card-info"><div><h3>Pong</h3><p>Old-school rally, new-school glow.</p></div><span class="badge arcade">Classic</span></div>
           </article>
-          <article class="game-card" data-category="logic" data-name="sequence solver patterns number">
-            <div class="card-preview math-preview sequence-preview"><div class="sequence-art">3 · 6 · 12 · <b>?</b></div><button class="card-play" data-game="sequence" aria-label="Play Sequence Solver">▶</button></div>
-            <div class="card-info"><div><h3>Sequence Solver</h3><p>Spot the pattern. Fill the gap.</p></div><span class="badge logic">Logic</span></div>
+          <article class="game-card" data-category="arcade" data-name="flappy flyer bird">
+            <div class="card-preview fun-preview preview-flappy"><div class="game-art">🐤</div><button class="card-play" data-game="flappy" aria-label="Play Flappy Flyer">▶</button></div>
+            <div class="card-info"><div><h3>Flappy Flyer</h3><p>Tap to fly. Try not to bonk.</p></div><span class="badge arcade">Skill</span></div>
           </article>
-          <article class="game-card" data-category="logic" data-name="prime hunter primes">
-            <div class="card-preview math-preview prime-preview"><div class="prime-art"><span>29</span><b>PRIME?</b></div><button class="card-play" data-game="primes" aria-label="Play Prime Hunter">▶</button></div>
-            <div class="card-info"><div><h3>Prime Hunter</h3><p>Spot primes before the buzzer.</p></div><span class="badge logic">Logic</span></div>
+          <article class="game-card" data-category="arcade" data-name="whack attack mole">
+            <div class="card-preview fun-preview preview-whack"><div class="game-art">🔨</div><button class="card-play" data-game="whack" aria-label="Play Whack Attack">▶</button></div>
+            <div class="card-info"><div><h3>Whack Attack</h3><p>Bonk as many as you can.</p></div><span class="badge arcade">Quick</span></div>
           </article>
-          <article class="game-card" data-category="geometry" data-name="area architect geometry shapes">
-            <div class="card-preview math-preview geometry-preview"><div class="geometry-art"><span></span><b>AREA</b></div><button class="card-play" data-game="geometry" aria-label="Play Area Architect">▶</button></div>
-            <div class="card-info"><div><h3>Area Architect</h3><p>Calculate area and perimeter.</p></div><span class="badge geometry">Geometry</span></div>
+          <article class="game-card" data-category="puzzle" data-name="2048 tiles merge">
+            <div class="card-preview fun-preview preview-2048"><div class="game-art">🔢</div><button class="card-play" data-game="2048" aria-label="Play 2048">▶</button></div>
+            <div class="card-info"><div><h3>2048</h3><p>Slide, merge, chase the big tile.</p></div><span class="badge puzzle">Puzzle</span></div>
           </article>
-          <article class="game-card" data-category="arithmetic" data-name="decimal dash decimals">
-            <div class="card-preview math-preview decimal-preview"><div class="decimal-art">$4.75 <b>+</b> $2.50</div><button class="card-play" data-game="decimals" aria-label="Play Decimal Dash">▶</button></div>
-            <div class="card-info"><div><h3>Decimal Dash</h3><p>Money math, quick and clean.</p></div><span class="badge arithmetic">Decimals</span></div>
+          <article class="game-card" data-category="puzzle" data-name="memory match cards">
+            <div class="card-preview fun-preview preview-memory"><div class="game-art">🃏</div><button class="card-play" data-game="memory" aria-label="Play Memory Match">▶</button></div>
+            <div class="card-info"><div><h3>Memory Match</h3><p>Flip cards. Find all the pairs.</p></div><span class="badge puzzle">Puzzle</span></div>
           </article>
-          <article class="game-card" data-category="arithmetic" data-name="percent blitz percentage">
-            <div class="card-preview math-preview percent-preview"><div class="percent-art"><strong>25%</strong><span>of 80 = ?</span></div><button class="card-play" data-game="percent" aria-label="Play Percent Blitz">▶</button></div>
-            <div class="card-info"><div><h3>Percent Blitz</h3><p>Crack percentages in a flash.</p></div><span class="badge arithmetic">Percent</span></div>
+          <article class="game-card" data-category="puzzle" data-name="tic tac toe noughts crosses">
+            <div class="card-preview fun-preview preview-ttt"><div class="game-art">⭕</div><button class="card-play" data-game="ttt" aria-label="Play Tic-Tac-Toe">▶</button></div>
+            <div class="card-info"><div><h3>Tic-Tac-Toe</h3><p>Can you outsmart the bot?</p></div><span class="badge puzzle">Vs CPU</span></div>
           </article>
-          <article class="game-card" data-category="algebra" data-name="power play exponents squares">
-            <div class="card-preview math-preview powers-preview"><div class="powers-art">5<sup>2</sup> <b>= ?</b></div><button class="card-play" data-game="powers" aria-label="Play Power Play">▶</button></div>
-            <div class="card-info"><div><h3>Power Play</h3><p>Squares, cubes, exponents.</p></div><span class="badge algebra">Numbers</span></div>
+          <article class="game-card" data-category="quick" data-name="reaction rush reflex">
+            <div class="card-preview fun-preview preview-reaction"><div class="game-art">⚡</div><button class="card-play" data-game="reaction" aria-label="Play Reaction Rush">▶</button></div>
+            <div class="card-info"><div><h3>Reaction Rush</h3><p>Wait for green. Tap as fast as you can.</p></div><span class="badge quick">Reflex</span></div>
+          </article>
+          <article class="game-card" data-category="quick" data-name="simon says memory colors">
+            <div class="card-preview fun-preview preview-simon"><div class="game-art">🎨</div><button class="card-play" data-game="simon" aria-label="Play Simon Says">▶</button></div>
+            <div class="card-info"><div><h3>Simon Says</h3><p>Repeat the color sequence.</p></div><span class="badge quick">Memory</span></div>
+          </article>
+          <article class="game-card" data-category="quick" data-name="rock paper scissors rps">
+            <div class="card-preview fun-preview preview-rps"><div class="game-art">✊</div><button class="card-play" data-game="rps" aria-label="Play Rock Paper Scissors">▶</button></div>
+            <div class="card-info"><div><h3>Rock Paper Scissors</h3><p>Best of five. Beat the bot.</p></div><span class="badge quick">Vs CPU</span></div>
           </article>
         </div>
-        <p class="empty-games" id="emptyGames" hidden>No math games match that search. Try another category or search.</p>
+        <p class="empty-games" id="emptyGames" hidden>No games match that search. Try another category or search.</p>
       </section>
     </main>
   </div>
