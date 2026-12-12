@@ -44,10 +44,11 @@
           <input id="searchInput" type="search" placeholder="Find a game..." autocomplete="off">
         </label>
         <nav class="category-nav" aria-label="Game categories">
-          <button class="category-link active" data-filter="all"><span>✦</span> All games <b>12</b></button>
-          <button class="category-link" data-filter="arcade"><span>⚡</span> Arcade <b>6</b></button>
-          <button class="category-link" data-filter="puzzle"><span>◈</span> Puzzle <b>3</b></button>
-          <button class="category-link" data-filter="quick"><span>◉</span> Quick play <b>3</b></button>
+          <button class="category-link active" data-filter="all"><span>✦</span> All games <b>22</b></button>
+          <button class="category-link" data-filter="arcade"><span>⚡</span> Arcade <b>10</b></button>
+          <button class="category-link" data-filter="puzzle"><span>◈</span> Puzzle <b>5</b></button>
+          <button class="category-link" data-filter="quick"><span>◉</span> Quick play <b>6</b></button>
+          <button class="category-link" data-filter="horror"><span>☾</span> Horror <b>1</b></button>
         </nav>
       </section>
 
@@ -65,7 +66,7 @@
         <div class="hero-copy">
           <p class="eyebrow"><span></span> Your next favorite game</p>
           <h1>Just <em>Play.</em></h1>
-          <p>Quick arcade hits, clever puzzles, and chaotic challenges. No lessons. Just games.</p>
+          <p>Arcade chaos, strange places, spooky nights, and 10,000 generated mazes. No lessons. Just games.</p>
           <button class="play-button" data-game="space">
             <span>Play Space Blaster</span>
             <b>▶</b>
@@ -87,7 +88,7 @@
             <p class="eyebrow"><span></span> Find your next obsession</p>
             <h2>Game library</h2>
           </div>
-          <span class="game-count">12 games</span>
+          <span class="game-count">22 games · 10,000 maze levels</span>
         </div>
 
         <div class="game-grid" id="gameGrid">
@@ -138,6 +139,46 @@
           <article class="game-card" data-category="quick" data-name="rock paper scissors rps">
             <div class="card-preview fun-preview preview-rps"><div class="game-art">✊</div><button class="card-play" data-game="rps" aria-label="Play Rock Paper Scissors">▶</button></div>
             <div class="card-info"><div><h3>Rock Paper Scissors</h3><p>Best of five. Beat the bot.</p></div><span class="badge quick">Vs CPU</span></div>
+          </article>
+          <article class="game-card" data-category="arcade" data-name="turbo drift racing cars">
+            <div class="card-preview fun-preview preview-turbo"><div class="game-art">🏎️</div><button class="card-play" data-game="turbo" aria-label="Play Turbo Drift">▶</button></div>
+            <div class="card-info"><div><h3>Turbo Drift</h3><p>Dodge traffic and chase a new high score.</p></div><span class="badge arcade">Racing</span></div>
+          </article>
+          <article class="game-card" data-category="arcade" data-name="fruit frenzy slice">
+            <div class="card-preview fun-preview preview-fruit"><div class="game-art">🍉</div><button class="card-play" data-game="fruit" aria-label="Play Fruit Frenzy">▶</button></div>
+            <div class="card-info"><div><h3>Fruit Frenzy</h3><p>Slice flying fruit. Avoid the bombs.</p></div><span class="badge arcade">Action</span></div>
+          </article>
+          <article class="game-card" data-category="arcade" data-name="bubble pop bubbles">
+            <div class="card-preview fun-preview preview-bubble"><div class="game-art">🫧</div><button class="card-play" data-game="bubble" aria-label="Play Bubble Pop">▶</button></div>
+            <div class="card-info"><div><h3>Bubble Pop</h3><p>Pop the bubbles before they float away.</p></div><span class="badge arcade">Arcade</span></div>
+          </article>
+          <article class="game-card" data-category="arcade" data-name="lava leap platformer">
+            <div class="card-preview fun-preview preview-lava"><div class="game-art">🌋</div><button class="card-play" data-game="lava" aria-label="Play Lava Leap">▶</button></div>
+            <div class="card-info"><div><h3>Lava Leap</h3><p>Jump the gaps. Don't touch the lava.</p></div><span class="badge arcade">Platform</span></div>
+          </article>
+          <article class="game-card" data-category="puzzle" data-name="dungeon dash maze labyrinth levels">
+            <div class="card-preview fun-preview preview-maze"><div class="game-art">🗝️</div><button class="card-play" data-game="maze" aria-label="Play Dungeon Dash">▶</button></div>
+            <div class="card-info"><div><h3>Dungeon Dash</h3><p>10,000 generated mazes to escape.</p></div><span class="badge puzzle">10K levels</span></div>
+          </article>
+          <article class="game-card" data-category="puzzle" data-name="laser bounce mirrors">
+            <div class="card-preview fun-preview preview-laser"><div class="game-art">🔦</div><button class="card-play" data-game="laser" aria-label="Play Laser Bounce">▶</button></div>
+            <div class="card-info"><div><h3>Laser Bounce</h3><p>Rotate mirrors to hit the target.</p></div><span class="badge puzzle">Puzzle</span></div>
+          </article>
+          <article class="game-card" data-category="quick" data-name="tower stack">
+            <div class="card-preview fun-preview preview-tower"><div class="game-art">🏗️</div><button class="card-play" data-game="tower" aria-label="Play Tower Stack">▶</button></div>
+            <div class="card-info"><div><h3>Tower Stack</h3><p>Drop blocks. Keep your tower standing.</p></div><span class="badge quick">Timing</span></div>
+          </article>
+          <article class="game-card" data-category="quick" data-name="quick draw showdown">
+            <div class="card-preview fun-preview preview-draw"><div class="game-art">🤠</div><button class="card-play" data-game="draw" aria-label="Play Quick Draw">▶</button></div>
+            <div class="card-info"><div><h3>Quick Draw</h3><p>Wait for the signal. Beat the bot.</p></div><span class="badge quick">Reflex</span></div>
+          </article>
+          <article class="game-card" data-category="quick" data-name="color clash">
+            <div class="card-preview fun-preview preview-color"><div class="game-art">🎯</div><button class="card-play" data-game="color" aria-label="Play Color Clash">▶</button></div>
+            <div class="card-info"><div><h3>Color Clash</h3><p>Tap the called color before it changes.</p></div><span class="badge quick">Quick</span></div>
+          </article>
+          <article class="game-card" data-category="horror" data-name="night watch haunted hallway survival horror">
+            <div class="card-preview fun-preview preview-night"><div class="game-art">👁️</div><button class="card-play" data-game="night" aria-label="Play Night Watch">▶</button></div>
+            <div class="card-info"><div><h3>Night Watch</h3><p>Keep the shadows out of the hallway.</p></div><span class="badge horror">Horror</span></div>
           </article>
         </div>
         <p class="empty-games" id="emptyGames" hidden>No games match that search. Try another category or search.</p>

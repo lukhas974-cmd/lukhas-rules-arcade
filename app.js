@@ -155,7 +155,17 @@ const gameNames = {
   ttt: "Tic-Tac-Toe",
   reaction: "Reaction Rush",
   simon: "Simon Says",
-  rps: "Rock Paper Scissors"
+  rps: "Rock Paper Scissors",
+  turbo: "Turbo Drift",
+  fruit: "Fruit Frenzy",
+  bubble: "Bubble Pop",
+  lava: "Lava Leap",
+  maze: "Dungeon Dash",
+  laser: "Laser Bounce",
+  tower: "Tower Stack",
+  draw: "Quick Draw",
+  color: "Color Clash",
+  night: "Night Watch"
 };
 const gameStarts = {
   snake: startSnake,
@@ -169,7 +179,17 @@ const gameStarts = {
   ttt: startTicTacToe,
   reaction: startReaction,
   simon: startSimon,
-  rps: startRps
+  rps: startRps,
+  turbo: startTurbo,
+  fruit: startFruit,
+  bubble: startBubble,
+  lava: startLava,
+  maze: startMaze,
+  laser: startLaser,
+  tower: startTower,
+  draw: startQuickDraw,
+  color: startColorClash,
+  night: startNightWatch
 };
 
 function openGame(game) {
@@ -730,4 +750,391 @@ function startRps() {
     if (player === 3 || cpu === 3) gameMessage(player === 3 ? `You won the match in ${rounds} rounds!` : `Bot won this time — rematch?`);
   }));
   setRestart(startRps);
+}
+
+function startTurbo() {
+  const { canvas, context: ctx } = canvasShell(360, 420, "Dodge traffic with ← → or the on-screen arrows.");
+  const lanes = [110, 180, 250];
+  let lane = 1, cars = [], score = 0, active = true, frame = 0;
+  const key = (event) => {
+    if (event.key === "ArrowLeft" || event.key === "a") { lane = Math.max(0, lane - 1); event.preventDefault(); }
+    if (event.key === "ArrowRight" || event.key === "d") { lane = Math.min(2, lane + 1); event.preventDefault(); }
+  };
+  const controls = document.createElement("div");
+  controls.className = "game-controls";
+  controls.innerHTML = `<button data-lane="-1" aria-label="Steer left">←</button><button data-lane="1" aria-label="Steer right">→</button>`;
+  canvas.after(controls);
+  controls.querySelectorAll("[data-lane]").forEach((button) => button.addEventListener("click", () => {
+    lane = Math.max(0, Math.min(2, lane + Number(button.dataset.lane)));
+  }));
+  function draw() {
+    ctx.fillStyle = "#182027"; ctx.fillRect(0, 0, 360, 420);
+    ctx.fillStyle = "#252e36"; ctx.fillRect(70, 0, 220, 420);
+    ctx.setLineDash([18, 18]); ctx.strokeStyle = "#c9ced0"; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.moveTo(143, 0); ctx.lineTo(143, 420); ctx.moveTo(217, 0); ctx.lineTo(217, 420); ctx.stroke(); ctx.setLineDash([]);
+    ctx.fillStyle = "#42def0"; ctx.fillRect(lanes[lane] - 20, 340, 40, 58);
+    ctx.fillStyle = "#ff637d";
+    cars.forEach((car) => ctx.fillRect(lanes[car.lane] - 19, car.y, 38, 55));
+  }
+  function tick() {
+    if (!active) return;
+    frame += 1;
+    if (frame % 33 === 0) cars.push({ lane: randomInt(0, 2), y: -60 });
+    cars.forEach((car) => { car.y += 5; });
+    const crash = cars.some((car) => car.lane === lane && car.y + 55 > 340 && car.y < 398);
+    if (crash) { active = false; gameMessage(`Crash! You scored ${score}. Hit restart to race again.`); }
+    cars = cars.filter((car) => {
+      if (car.y >= 420) { score += 1; setScore(score); return false; }
+      return true;
+    });
+    draw();
+  }
+  draw();
+  const timer = setInterval(tick, 30);
+  document.addEventListener("keydown", key);
+  setRestart(startTurbo);
+  gameCleanup = () => { active = false; clearInterval(timer); document.removeEventListener("keydown", key); };
+}
+
+function startFruit() {
+  const { canvas, context: ctx } = canvasShell(360, 360, "Click or drag through fruit. Watch out for bombs!");
+  let items = [], score = 0, active = true, frame = 0, seconds = 30;
+  const palette = ["#ff637d", "#ffd166", "#9dff83", "#66f2ff", "#be8cff"];
+  const pointer = (event) => {
+    const rect = canvas.getBoundingClientRect();
+    const x = (event.clientX - rect.left) * canvas.width / rect.width;
+    const y = (event.clientY - rect.top) * canvas.height / rect.height;
+    for (let i = items.length - 1; i >= 0; i--) {
+      if (Math.hypot(items[i].x - x, items[i].y - y) < items[i].r + 10) {
+        if (items[i].bomb) { active = false; gameMessage(`Boom! Final score: ${score}.`); }
+        else { score += 1; setScore(score); }
+        items.splice(i, 1);
+        break;
+      }
+    }
+  };
+  function draw() {
+    ctx.fillStyle = "#101923"; ctx.fillRect(0, 0, 360, 360);
+    items.forEach((item) => {
+      ctx.fillStyle = item.bomb ? "#292532" : item.color;
+      ctx.beginPath(); ctx.arc(item.x, item.y, item.r, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = "rgba(255,255,255,.55)"; ctx.beginPath(); ctx.arc(item.x - 5, item.y - 5, 3, 0, Math.PI * 2); ctx.fill();
+      if (item.bomb) { ctx.fillStyle = "white"; ctx.font = "bold 18px sans-serif"; ctx.fillText("!", item.x - 3, item.y + 6); }
+    });
+  }
+  function tick() {
+    if (!active) return;
+    frame += 1;
+    if (frame % 27 === 0) items.push({ x: randomInt(24, 336), y: 370, vy: -randomInt(5, 9), r: randomInt(14, 21), color: palette[randomInt(0, palette.length - 1)], bomb: Math.random() < .12 });
+    items.forEach((item) => { item.y += item.vy; item.vy += .19; });
+    items = items.filter((item) => item.y < 390);
+    if (frame % 60 === 0) { seconds -= 1; if (seconds <= 0) { active = false; gameMessage(`Time! You sliced ${score} fruit.`); } }
+    draw();
+  }
+  canvas.addEventListener("pointerdown", pointer);
+  canvas.addEventListener("pointermove", (event) => { if (event.buttons) pointer(event); });
+  const timer = setInterval(tick, 16);
+  setRestart(startFruit);
+  gameCleanup = () => { active = false; clearInterval(timer); canvas.removeEventListener("pointerdown", pointer); };
+}
+
+function startBubble() {
+  const { canvas, context: ctx } = canvasShell(360, 360, "Pop bubbles with your mouse or a tap before time runs out.");
+  let bubbles = [], score = 0, seconds = 30, frame = 0, active = true;
+  const pop = (event) => {
+    const rect = canvas.getBoundingClientRect();
+    const x = (event.clientX - rect.left) * canvas.width / rect.width;
+    const y = (event.clientY - rect.top) * canvas.height / rect.height;
+    const index = bubbles.findIndex((bubble) => Math.hypot(bubble.x - x, bubble.y - y) < bubble.r);
+    if (index >= 0) { bubbles.splice(index, 1); score += 1; setScore(score); }
+  };
+  function draw() {
+    ctx.fillStyle = "#101827"; ctx.fillRect(0, 0, 360, 360);
+    bubbles.forEach((bubble) => {
+      ctx.beginPath(); ctx.arc(bubble.x, bubble.y, bubble.r, 0, Math.PI * 2);
+      ctx.fillStyle = bubble.color; ctx.fill(); ctx.strokeStyle = "rgba(255,255,255,.65)"; ctx.lineWidth = 2; ctx.stroke();
+      ctx.beginPath(); ctx.arc(bubble.x - bubble.r / 3, bubble.y - bubble.r / 3, bubble.r / 5, 0, Math.PI * 2); ctx.fillStyle = "rgba(255,255,255,.7)"; ctx.fill();
+    });
+  }
+  function tick() {
+    if (!active) return;
+    frame += 1;
+    if (frame % 18 === 0) bubbles.push({ x: randomInt(24, 336), y: 380, r: randomInt(13, 30), vy: 1 + Math.random() * 2, color: `hsla(${randomInt(170, 320)}, 90%, 65%, .35)` });
+    bubbles.forEach((bubble) => { bubble.y -= bubble.vy; });
+    bubbles = bubbles.filter((bubble) => bubble.y + bubble.r > 0);
+    if (frame % 60 === 0) { seconds -= 1; if (seconds <= 0) { active = false; gameMessage(`Pop! Final score: ${score}.`); } }
+    draw();
+  }
+  canvas.addEventListener("pointerdown", pop);
+  const timer = setInterval(tick, 16);
+  setRestart(startBubble);
+  gameCleanup = () => { active = false; clearInterval(timer); canvas.removeEventListener("pointerdown", pop); };
+}
+
+function startLava() {
+  const { canvas, context: ctx } = canvasShell(360, 300, "Press Space, ↑, or tap to jump over the lava rocks.");
+  let playerY = 218, velocity = 0, obstacles = [], score = 0, active = true, frame = 0;
+  const jump = (event) => {
+    if (event) event.preventDefault();
+    if (playerY >= 217) velocity = -8.4;
+  };
+  const key = (event) => { if (event.key === " " || event.key === "ArrowUp") jump(event); };
+  function draw() {
+    ctx.fillStyle = "#171322"; ctx.fillRect(0, 0, 360, 300);
+    ctx.fillStyle = "#ff6d43"; ctx.fillRect(0, 250, 360, 50);
+    ctx.fillStyle = "#ffbd64"; obstacles.forEach((obstacle) => { ctx.beginPath(); ctx.moveTo(obstacle.x, 250); ctx.lineTo(obstacle.x + 14, 221); ctx.lineTo(obstacle.x + 29, 250); ctx.fill(); });
+    ctx.fillStyle = "#66f2ff"; ctx.fillRect(66, playerY, 28, 32);
+  }
+  function tick() {
+    if (!active) return;
+    frame += 1;
+    velocity += .38; playerY = Math.min(218, playerY + velocity);
+    if (playerY === 218) velocity = 0;
+    if (frame % 68 === 0) obstacles.push({ x: 370, passed: false });
+    obstacles.forEach((obstacle) => { obstacle.x -= 4; });
+    if (obstacles.some((obstacle) => obstacle.x < 94 && obstacle.x + 29 > 66 && playerY > 190)) {
+      active = false; gameMessage(`Ouch! You cleared ${score} rocks.`);
+    }
+    obstacles = obstacles.filter((obstacle) => {
+      if (obstacle.x < 55 && !obstacle.passed) { obstacle.passed = true; score += 1; setScore(score); }
+      return obstacle.x > -35;
+    });
+    draw();
+  }
+  canvas.addEventListener("pointerdown", jump);
+  document.addEventListener("keydown", key);
+  const timer = setInterval(tick, 20);
+  setRestart(startLava);
+  gameCleanup = () => { active = false; clearInterval(timer); canvas.removeEventListener("pointerdown", jump); document.removeEventListener("keydown", key); };
+}
+
+function seededRandom(seed) {
+  let value = seed >>> 0;
+  return () => {
+    value = (value * 1664525 + 1013904223) >>> 0;
+    return value / 4294967296;
+  };
+}
+
+function startMaze() {
+  let level = 1, player = { x: 1, y: 1 }, cells = [], nextLevelTimer;
+  const size = 21;
+  const shell = gameShell(`<div class="maze-toolbar"><label>LEVEL <input class="maze-level-input" type="number" min="1" max="10000" value="1"></label><button class="text-button maze-go">Go</button><span> / 10,000</span></div><div class="maze-board" role="grid" aria-label="Generated maze"></div><div class="game-controls maze-controls"><button data-move="up">↑</button><button data-move="left">←</button><button data-move="down">↓</button><button data-move="right">→</button></div>`, "Find the key and reach the exit. Every level has a generated maze.");
+  const board = shell.querySelector(".maze-board");
+  function generate(levelNumber) {
+    level = Math.max(1, Math.min(10000, levelNumber));
+    shell.querySelector(".maze-level-input").value = level;
+    const random = seededRandom(level * 7919 + 104729);
+    cells = Array(size * size).fill(1);
+    const visited = Array(100).fill(false), stack = [0];
+    visited[0] = true; cells[size + 1] = 0;
+    while (stack.length) {
+      const current = stack[stack.length - 1], x = current % 10, y = Math.floor(current / 10);
+      const choices = [[0,-1],[1,0],[0,1],[-1,0]].sort(() => random() - .5);
+      const next = choices.find(([dx, dy]) => {
+        const nx = x + dx, ny = y + dy;
+        return nx >= 0 && nx < 10 && ny >= 0 && ny < 10 && !visited[ny * 10 + nx];
+      });
+      if (!next) { stack.pop(); continue; }
+      const [dx, dy] = next, nx = x + dx, ny = y + dy;
+      visited[ny * 10 + nx] = true;
+      cells[(y * 2 + 1 + dy) * size + (x * 2 + 1 + dx)] = 0;
+      cells[(ny * 2 + 1) * size + nx * 2 + 1] = 0;
+      stack.push(ny * 10 + nx);
+    }
+    player = { x: 1, y: 1 };
+    render();
+  }
+  function render() {
+    board.innerHTML = cells.map((wall, index) => {
+      const x = index % size, y = Math.floor(index / size);
+      const type = player.x === x && player.y === y ? "player" : x === size - 2 && y === size - 2 ? "exit" : wall ? "wall" : "floor";
+      return `<span class="maze-cell ${type}"></span>`;
+    }).join("");
+  }
+  function move(dx, dy) {
+    const nx = player.x + dx, ny = player.y + dy;
+    if (nx < 0 || ny < 0 || nx >= size || ny >= size || cells[ny * size + nx]) return;
+    player = { x: nx, y: ny };
+    if (nx === size - 2 && ny === size - 2) {
+      gameMessage(`Maze ${level} escaped! Loading the next one…`);
+      nextLevelTimer = setTimeout(() => { if (modal.classList.contains("open")) generate(level === 10000 ? 1 : level + 1); }, 500);
+    }
+    render();
+  }
+  const onKey = (event) => {
+    const moves = { ArrowUp: [0,-1], ArrowDown: [0,1], ArrowLeft: [-1,0], ArrowRight: [1,0], w: [0,-1], s: [0,1], a: [-1,0], d: [1,0] };
+    if (moves[event.key] && modal.classList.contains("open")) { event.preventDefault(); move(...moves[event.key]); }
+  };
+  shell.querySelector(".maze-go").addEventListener("click", () => generate(Number(shell.querySelector(".maze-level-input").value) || 1));
+  shell.querySelectorAll("[data-move]").forEach((button) => button.addEventListener("click", () => {
+    const moves = { up: [0,-1], down: [0,1], left: [-1,0], right: [1,0] };
+    move(...moves[button.dataset.move]);
+  }));
+  document.addEventListener("keydown", onKey);
+  generate(1);
+  gameCleanup = () => { clearTimeout(nextLevelTimer); document.removeEventListener("keydown", onKey); };
+}
+
+function startLaser() {
+  const shell = gameShell(`<div class="laser-status">Rotate mirrors to guide the beam into the target.</div><div class="laser-board"></div><div class="game-actions"><button class="text-button" data-restart>New layout</button></div>`, "Tap a mirror to rotate it.");
+  const board = shell.querySelector(".laser-board");
+  let mirrors = [];
+  function render() {
+    const path = new Set();
+    let x = 0, y = 4, dx = 1, dy = 0, solved = false;
+    for (let step = 0; step < 30; step++) {
+      const key = `${x},${y}`;
+      if (x < 0 || x >= 5 || y < 0 || y >= 5 || path.has(key)) break;
+      path.add(key);
+      if (x === 4 && y === 0) { solved = true; break; }
+      const mirror = mirrors.find((item) => item.x === x && item.y === y);
+      if (mirror) {
+        [dx, dy] = mirror.type === "/" ? [-dy, -dx] : [dy, dx];
+      }
+      x += dx; y += dy;
+    }
+    board.innerHTML = Array.from({ length: 25 }, (_, index) => {
+      const cx = index % 5, cy = Math.floor(index / 5);
+      const mirror = mirrors.find((item) => item.x === cx && item.y === cy);
+      const type = cx === 0 && cy === 4 ? "source" : cx === 4 && cy === 0 ? "target" : mirror ? "mirror" : "";
+      return `<button class="laser-cell ${type} ${path.has(`${cx},${cy}`) ? "beam" : ""}" data-x="${cx}" data-y="${cy}" ${mirror ? "" : "disabled"}>${type === "source" ? "●" : type === "target" ? "★" : mirror?.type || ""}</button>`;
+    }).join("");
+    shell.querySelector(".laser-status").textContent = solved ? "Beam connected! You solved it!" : "Rotate mirrors to guide the beam into the target.";
+    board.querySelectorAll(".mirror").forEach((button) => button.addEventListener("click", () => {
+      const mirror = mirrors.find((item) => item.x === Number(button.dataset.x) && item.y === Number(button.dataset.y));
+      mirror.type = mirror.type === "/" ? "\\" : "/";
+      render();
+    }));
+  }
+  function shuffle() {
+    const spots = [];
+    for (let y = 0; y < 5; y++) for (let x = 0; x < 5; x++) if (!(x === 0 && y === 4) && !(x === 4 && y === 0)) spots.push({ x, y });
+    spots.sort(() => Math.random() - .5);
+    mirrors = spots.slice(0, 8).map((spot) => ({ ...spot, type: Math.random() < .5 ? "/" : "\\" }));
+    render();
+  }
+  setRestart(shuffle);
+  shuffle();
+}
+
+function startTower() {
+  const shell = gameShell(`<div class="tower-score">BLOCKS <b>0</b> / 15</div><div class="tower-pit"></div><button class="tower-drop">Drop block</button>`, "Tap or press Space when the moving block lines up.");
+  const pit = shell.querySelector(".tower-pit");
+  let stack = [{ x: 120, width: 120 }], x = 0, direction = 1, active = true, frame;
+  function render() {
+    pit.innerHTML = stack.map((block, index) => `<span class="tower-block ${index === 0 ? "base" : ""}" style="left:${block.x}px;bottom:${index * 18}px;width:${block.width}px"></span>`).join("");
+    if (active) pit.insertAdjacentHTML("beforeend", `<span class="tower-block moving" style="left:${x}px;bottom:${stack.length * 18}px;width:${stack[stack.length - 1].width}px"></span>`);
+    shell.querySelector(".tower-score b").textContent = stack.length - 1;
+  }
+  function drop() {
+    if (!active) return;
+    const base = stack[stack.length - 1], left = Math.max(base.x, x), right = Math.min(base.x + base.width, x + base.width);
+    if (right - left < 8) { active = false; gameMessage(`Tower toppled at ${stack.length - 1} blocks. Try again!`); render(); return; }
+    stack.push({ x: left, width: right - left });
+    x = randomInt(0, 360 - (right - left)); direction = Math.random() < .5 ? 1 : -1;
+    if (stack.length > 15) { active = false; gameMessage("Tower complete! Nice stacking."); }
+    render();
+  }
+  const button = shell.querySelector(".tower-drop");
+  button.addEventListener("click", drop);
+  const key = (event) => { if (event.key === " " && modal.classList.contains("open")) { event.preventDefault(); drop(); } };
+  document.addEventListener("keydown", key);
+  const timer = setInterval(() => {
+    if (!active) return;
+    x += direction * 3;
+    const width = stack[stack.length - 1].width;
+    if (x <= 0 || x + width >= 360) direction *= -1;
+    render();
+  }, 16);
+  render();
+  gameCleanup = () => { active = false; clearInterval(timer); document.removeEventListener("keydown", key); };
+}
+
+function startQuickDraw() {
+  const shell = gameShell(`<div class="quickdraw-scene"><span>🤠</span><strong>READY?</strong></div><button class="quickdraw-button">Start showdown</button>`, "Don't tap before the signal. First to react beats the bot.");
+  const button = shell.querySelector(".quickdraw-button");
+  let state = "ready", startedAt = 0, timer, cpuTimer;
+  button.addEventListener("click", () => {
+    if (state === "ready") {
+      state = "waiting"; button.textContent = "Hold…";
+      timer = setTimeout(() => {
+        state = "draw"; startedAt = performance.now();
+        button.textContent = "DRAW!";
+        button.classList.add("draw-now");
+        cpuTimer = setTimeout(() => {
+          if (state === "draw") { state = "lost"; button.textContent = "Bot got you! Try again"; gameMessage("Too slow!"); }
+        }, randomInt(280, 720));
+      }, randomInt(1300, 3500));
+    } else if (state === "waiting") {
+      clearTimeout(timer); state = "ready"; button.textContent = "Too soon — try again";
+    } else if (state === "draw") {
+      clearTimeout(cpuTimer);
+      const reaction = Math.round(performance.now() - startedAt);
+      state = "done"; button.classList.remove("draw-now");
+      if (reaction < 360) { button.textContent = `You win! ${reaction} ms — rematch?`; gameMessage("Lightning fast."); }
+      else { button.textContent = `Bot won (${reaction} ms). Rematch?`; gameMessage("That bot was quick."); }
+    } else {
+      state = "ready"; button.textContent = "Start showdown"; button.classList.remove("draw-now");
+    }
+  });
+  gameCleanup = () => { clearTimeout(timer); clearTimeout(cpuTimer); };
+}
+
+function startColorClash() {
+  const colors = [{ name: "Pink", color: "#ff5dca" }, { name: "Blue", color: "#66f2ff" }, { name: "Green", color: "#a7ff83" }, { name: "Orange", color: "#ffad66" }, { name: "Purple", color: "#9e7cff" }, { name: "Yellow", color: "#ffe66d" }];
+  let target = "", score = 0, seconds = 25;
+  const shell = gameShell(`${scoreLine("SCORE", 0)}<div class="color-prompt">TAP <b></b></div><div class="color-board">${colors.map((item) => `<button data-color="${item.name}" aria-label="${item.name}" style="--tile-color:${item.color}"></button>`).join("")}</div><div class="game-clock">25</div>`, "Pick the called color. The target changes after every tap.");
+  function next() {
+    target = colors[randomInt(0, colors.length - 1)].name;
+    shell.querySelector(".color-prompt b").textContent = target;
+  }
+  shell.querySelectorAll("[data-color]").forEach((button) => button.addEventListener("click", () => {
+    if (seconds <= 0) return;
+    if (button.dataset.color === target) { score += 1; setScore(score); gameMessage("Nice!"); next(); }
+    else gameMessage("Wrong one!");
+  }));
+  next();
+  const timer = setInterval(() => {
+    seconds -= 1; shell.querySelector(".game-clock").textContent = seconds;
+    if (seconds <= 0) { clearInterval(timer); gameMessage(`Time! You scored ${score}.`); }
+  }, 1000);
+  gameCleanup = () => clearInterval(timer);
+}
+
+function startNightWatch() {
+  let threats = [0, 0, 0], lives = 3, seconds = 35, active = true;
+  const shell = gameShell(`${scoreLine("SHADOWS CLEARED", 0)}<div class="night-hud"><span>TIME <b class="night-time">35</b></span><span>LIGHTS <b class="night-lives">3</b></span></div><div class="night-hall">${threats.map((_, i) => `<button data-hall="${i}" aria-label="Hallway ${i + 1}"><span class="night-shadow"></span><small>HALL ${i + 1}</small></button>`).join("")}</div><div class="game-actions"><button class="text-button" data-restart>Start over</button></div>`, "A strange shadow appears in the halls. Click it before it reaches you.");
+  const halls = [...shell.querySelectorAll("[data-hall]")];
+  function render() {
+    halls.forEach((hall, index) => {
+      const shadow = hall.querySelector(".night-shadow");
+      shadow.textContent = threats[index] ? ["", "◉", "👁", "☠"][threats[index]] : "";
+      hall.dataset.danger = threats[index];
+    });
+    shell.querySelector(".night-lives").textContent = lives;
+    shell.querySelector(".night-time").textContent = seconds;
+  }
+  halls.forEach((hall, index) => hall.addEventListener("click", () => {
+    if (!active) return;
+    if (threats[index]) { threats[index] = 0; setScore(Number(stage.querySelector(".game-meta b").textContent) + 1); gameMessage("The hallway is clear… for now."); render(); }
+  }));
+  const timer = setInterval(() => {
+    if (!active) return;
+    seconds -= 1;
+    threats = threats.map((threat) => threat && Math.random() < .25 ? threat + 1 : threat);
+    if (Math.random() < .7) {
+      const lane = randomInt(0, 2);
+      threats[lane] = Math.min(3, threats[lane] + 1);
+    }
+    threats.forEach((threat, index) => {
+      if (threat >= 3) { lives -= 1; threats[index] = 0; gameMessage("Something rushed past you!"); }
+    });
+    if (lives <= 0) { active = false; gameMessage("The shadows got in. Try another night."); }
+    if (seconds <= 0 && active) { active = false; gameMessage("You made it through the night!"); }
+    render();
+  }, 1000);
+  render();
+  setRestart(startNightWatch);
+  gameCleanup = () => { active = false; clearInterval(timer); };
 }
