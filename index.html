@@ -55,16 +55,20 @@
       <div class="section-heading">
         <div>
           <p class="eyebrow"><span></span> Start playing</p>
-          <h2>Classic games</h2>
-        </div>
-        <div class="filters" id="categories" role="tablist" aria-label="Game categories">
-          <button class="filter active" data-filter="all">All</button>
-          <button class="filter" data-filter="puzzle">Puzzle</button>
-          <button class="filter" data-filter="arcade">Arcade</button>
+          <h2>Game library</h2>
         </div>
       </div>
 
-      <div class="game-grid" id="gameGrid">
+      <div class="games-layout">
+        <aside class="category-sidebar" aria-label="Game categories">
+          <p class="sidebar-title">Categories</p>
+          <button class="category-link active" data-filter="all"><span>✦</span> All games <b>12</b></button>
+          <button class="category-link" data-filter="arcade"><span>◉</span> Arcade <b>4</b></button>
+          <button class="category-link" data-filter="puzzle"><span>▦</span> Puzzle <b>4</b></button>
+          <button class="category-link" data-filter="brain"><span>✎</span> Brain & words <b>4</b></button>
+          <div class="sidebar-note">Made for quick play.<br>No downloads needed.</div>
+        </aside>
+        <div class="game-grid" id="gameGrid">
         <article class="game-card" data-category="arcade" data-name="snake">
           <div class="card-preview preview-snake-classic">
             <div class="classic-snake"><i></i><i></i><i></i><i></i><b></b></div>
@@ -96,6 +100,39 @@
           </div>
           <div class="card-info"><div><h3>Pong</h3><p>First to 5 wins</p></div><span class="badge arcade">Arcade</span></div>
         </article>
+        <article class="game-card" data-category="arcade" data-name="reaction rush reflex">
+          <div class="card-preview preview-reaction"><div class="reaction-art">TAP!</div><button class="card-play" data-game="reaction" aria-label="Play Reaction Rush">▶</button></div>
+          <div class="card-info"><div><h3>Reaction Rush</h3><p>Test your reflexes</p></div><span class="badge arcade">Arcade</span></div>
+        </article>
+        <article class="game-card" data-category="arcade" data-name="whack a tile">
+          <div class="card-preview preview-whack"><div class="whack-art"><i></i><i class="lit"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><button class="card-play" data-game="whack" aria-label="Play Whack-a-Tile">▶</button></div>
+          <div class="card-info"><div><h3>Whack-a-Tile</h3><p>Catch the bright tile</p></div><span class="badge arcade">Arcade</span></div>
+        </article>
+        <article class="game-card" data-category="puzzle" data-name="memory match">
+          <div class="card-preview preview-memory"><div class="memory-art"><span>◆</span><span>●</span><span>▲</span><span>◆</span></div><button class="card-play" data-game="memory" aria-label="Play Memory Match">▶</button></div>
+          <div class="card-info"><div><h3>Memory Match</h3><p>Find every pair</p></div><span class="badge puzzle">Puzzle</span></div>
+        </article>
+        <article class="game-card" data-category="puzzle" data-name="slide 15 sliding puzzle">
+          <div class="card-preview preview-slide"><div class="slide-art"><span>1</span><span>2</span><span>3</span><span>5</span></div><button class="card-play" data-game="slide" aria-label="Play Slide 15">▶</button></div>
+          <div class="card-info"><div><h3>Slide 15</h3><p>Put the numbers in order</p></div><span class="badge puzzle">Puzzle</span></div>
+        </article>
+        <article class="game-card" data-category="brain" data-name="math blitz arithmetic">
+          <div class="card-preview preview-math"><div class="math-art">8 × 7 <b>= 56</b></div><button class="card-play" data-game="math" aria-label="Play Math Blitz">▶</button></div>
+          <div class="card-info"><div><h3>Math Blitz</h3><p>Fast number challenge</p></div><span class="badge brain">Brain</span></div>
+        </article>
+        <article class="game-card" data-category="brain" data-name="word scramble">
+          <div class="card-preview preview-word"><div class="word-art"><span>W</span><span>O</span><span>R</span><span>D</span></div><button class="card-play" data-game="word" aria-label="Play Word Scramble">▶</button></div>
+          <div class="card-info"><div><h3>Word Scramble</h3><p>Unscramble the letters</p></div><span class="badge brain">Brain</span></div>
+        </article>
+        <article class="game-card" data-category="brain" data-name="simon sequence memory">
+          <div class="card-preview preview-simon"><div class="simon-art"><i></i><i></i><i></i><i></i></div><button class="card-play" data-game="simon" aria-label="Play Simon Sequence">▶</button></div>
+          <div class="card-info"><div><h3>Simon Sequence</h3><p>Repeat the pattern</p></div><span class="badge brain">Brain</span></div>
+        </article>
+        <article class="game-card" data-category="brain" data-name="tic tac toe">
+          <div class="card-preview preview-ttt"><div class="ttt-art"><span>×</span><span></span><span>○</span><span></span><span>×</span><span></span><span>○</span><span></span><span>×</span></div><button class="card-play" data-game="ttt" aria-label="Play Tic Tac Toe">▶</button></div>
+          <div class="card-info"><div><h3>Tic Tac Toe</h3><p>Challenge the computer</p></div><span class="badge brain">Brain</span></div>
+        </article>
+        </div>
       </div>
     </section>
 
@@ -103,7 +140,7 @@
       <div class="section-heading">
         <div>
           <p class="eyebrow"><span></span> Search the web</p>
-          <h2>Pick a search engine</h2>
+          <h2>Search the web</h2>
         </div>
       </div>
       <form class="web-search-form" id="webSearchForm">
@@ -116,7 +153,7 @@
           <option value="brave">Brave</option>
           <option value="bing">Bing</option>
         </select>
-        <button class="play-button" type="submit">Search <b>⌕</b></button>
+        <button class="play-button" type="submit">Search here <b>⌕</b></button>
       </form>
     </section>
   </main>

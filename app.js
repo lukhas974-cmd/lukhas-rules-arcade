@@ -103,9 +103,9 @@ document.addEventListener("keydown", (event) => {
   }
 });
 
-document.querySelectorAll(".filter").forEach((button) => {
+document.querySelectorAll(".category-link").forEach((button) => {
   button.addEventListener("click", () => {
-    document.querySelectorAll(".filter").forEach((item) => item.classList.remove("active"));
+    document.querySelectorAll(".category-link").forEach((item) => item.classList.remove("active"));
     button.classList.add("active");
     const filter = button.dataset.filter;
     document.querySelectorAll(".game-card").forEach((card) => {
@@ -134,7 +134,7 @@ document.getElementById("webSearchForm").addEventListener("submit", (event) => {
   event.preventDefault();
   const query = document.getElementById("webSearchQuery").value.trim();
   if (!query) return;
-  window.open(searchEngines[engineSelect.value] + encodeURIComponent(query), "_blank", "noopener,noreferrer");
+  window.location.assign(searchEngines[engineSelect.value] + encodeURIComponent(query));
 });
 
 function openGame(game) {
@@ -145,6 +145,14 @@ function openGame(game) {
   if (game === "2048") start2048();
   if (game === "mines") startMines();
   if (game === "pong") startPong();
+  if (game === "memory") startMemory();
+  if (game === "slide") startSlide();
+  if (game === "math") startMath();
+  if (game === "word") startWord();
+  if (game === "reaction") startReaction();
+  if (game === "whack") startWhack();
+  if (game === "simon") startSimon();
+  if (game === "ttt") startTicTacToe();
 }
 
 function closeGame() {
@@ -424,4 +432,298 @@ function startPong() {
   stage.querySelector("[data-new]").addEventListener("click", () => restartGame(startPong));
   animate();
   gameCleanup = () => { cancelAnimationFrame(frame); document.removeEventListener("keydown", onKey); };
+}
+
+function startMemory() {
+  title.textContent = "Memory Match";
+  const symbols = ["◆", "●", "▲", "■", "★", "♥"];
+  const cards = [...symbols, ...symbols].sort(() => Math.random() - .5);
+  let first = null, locked = false, matched = 0, moves = 0;
+  stage.innerHTML = `<div class="classic-game"><div class="game-meta"><span>Pairs <b id="memoryPairs">0/6</b></span><span>Moves <b id="memoryMoves">0</b></span></div><div class="game-actions"><button class="text-button" data-new>New game</button></div><div class="memory-board">${cards.map((symbol, i) => `<button data-card="${i}" data-symbol="${symbol}" aria-label="Hidden card ${i + 1}">?</button>`).join("")}</div><p class="game-message" id="memoryMessage">Find all six pairs.</p></div>`;
+  const buttons = [...stage.querySelectorAll("[data-card]")];
+  buttons.forEach((button) => button.addEventListener("click", () => {
+    if (locked || button.classList.contains("matched") || button === first) return;
+    button.textContent = button.dataset.symbol;
+    button.classList.add("revealed");
+    if (!first) { first = button; return; }
+    moves += 1;
+    document.getElementById("memoryMoves").textContent = moves;
+    if (first.dataset.symbol === button.dataset.symbol) {
+      first.classList.add("matched"); button.classList.add("matched"); first = null; matched += 1;
+      document.getElementById("memoryPairs").textContent = `${matched}/6`;
+      if (matched === 6) document.getElementById("memoryMessage").textContent = `All pairs found in ${moves} moves!`;
+    } else {
+      locked = true;
+      const previous = first;
+      setTimeout(() => {
+        previous.textContent = "?"; button.textContent = "?";
+        previous.classList.remove("revealed"); button.classList.remove("revealed");
+        first = null; locked = false;
+      }, 700);
+    }
+  }));
+  stage.querySelector("[data-new]").addEventListener("click", () => restartGame(startMemory));
+}
+
+function startSlide() {
+  title.textContent = "Slide 15";
+  let board = [], moves = 0;
+  stage.innerHTML = `<div class="classic-game"><div class="game-meta"><span>Moves <b id="slideMoves">0</b></span><button class="text-button" data-new>New puzzle</button></div><div class="slide-board" id="slideBoard"></div><p class="game-message" id="slideMessage">Slide tiles into the empty space to sort 1–15.</p></div>`;
+  const boardElement = document.getElementById("slideBoard");
+  function solvedBoard() { return [...Array.from({ length: 15 }, (_, i) => i + 1), 0]; }
+  function adjacent(indexA, indexB) {
+    return Math.abs(indexA % 4 - indexB % 4) + Math.abs(Math.floor(indexA / 4) - Math.floor(indexB / 4)) === 1;
+  }
+  function render() {
+    boardElement.innerHTML = board.map((value, i) => `<button data-slide="${i}" class="${value === 0 ? "empty" : ""}" aria-label="${value ? `Tile ${value}` : "Empty space"}">${value || ""}</button>`).join("");
+    boardElement.querySelectorAll("[data-slide]").forEach((button) => button.addEventListener("click", () => {
+      const index = Number(button.dataset.slide), emptyIndex = board.indexOf(0);
+      if (!adjacent(index, emptyIndex)) return;
+      [board[index], board[emptyIndex]] = [board[emptyIndex], board[index]];
+      moves += 1;
+      document.getElementById("slideMoves").textContent = moves;
+      render();
+      if (board.every((value, i) => value === (i === 15 ? 0 : i + 1))) {
+        document.getElementById("slideMessage").textContent = `Solved in ${moves} moves!`;
+      }
+    }));
+  }
+  function reset() {
+    board = solvedBoard();
+    let previous = -1;
+    for (let i = 0; i < 120; i++) {
+      const emptyIndex = board.indexOf(0);
+      const choices = board.map((_, index) => index).filter((index) => adjacent(index, emptyIndex) && index !== previous);
+      const chosen = choices[Math.floor(Math.random() * choices.length)];
+      [board[chosen], board[emptyIndex]] = [board[emptyIndex], board[chosen]];
+      previous = emptyIndex;
+    }
+    moves = 0;
+    document.getElementById("slideMoves").textContent = "0";
+    document.getElementById("slideMessage").textContent = "Slide tiles into the empty space to sort 1–15.";
+    render();
+  }
+  stage.querySelector("[data-new]").addEventListener("click", reset);
+  reset();
+}
+
+function startMath() {
+  title.textContent = "Math Blitz";
+  let score = 0, time = 30, answer = 0;
+  stage.innerHTML = `<div class="classic-game"><div class="game-meta"><span>Score <b id="mathScore">0</b></span><span>Time <b id="mathTime">30</b></span></div><p class="game-hint">Solve as many as you can.</p><div class="math-question" id="mathQuestion"></div><div class="math-answers" id="mathAnswers"></div></div>`;
+  function nextQuestion() {
+    const a = Math.floor(Math.random() * 12) + 2, b = Math.floor(Math.random() * 12) + 2;
+    const multiply = Math.random() > .5;
+    answer = multiply ? a * b : a + b;
+    document.getElementById("mathQuestion").textContent = `${a} ${multiply ? "×" : "+"} ${b}`;
+    const choices = new Set([answer]);
+    while (choices.size < 4) choices.add(Math.max(0, answer + Math.floor(Math.random() * 15) - 7));
+    document.getElementById("mathAnswers").innerHTML = [...choices].sort(() => Math.random() - .5).map((value) => `<button data-answer="${value}">${value}</button>`).join("");
+    document.querySelectorAll("[data-answer]").forEach((button) => button.addEventListener("click", () => {
+      if (time <= 0) return;
+      if (Number(button.dataset.answer) === answer) {
+        score += 10;
+        document.getElementById("mathScore").textContent = score;
+      }
+      nextQuestion();
+    }));
+  }
+  nextQuestion();
+  const timer = setInterval(() => {
+    time -= 1;
+    document.getElementById("mathTime").textContent = time;
+    if (time === 0) {
+      clearInterval(timer);
+      stage.querySelector(".classic-game").innerHTML = `<p class="eyebrow">Final score</p><div class="game-result">${score}</div><button class="play-button restart-game">Play again <b>↻</b></button>`;
+      stage.querySelector(".restart-game").addEventListener("click", () => restartGame(startMath));
+    }
+  }, 1000);
+  gameCleanup = () => clearInterval(timer);
+}
+
+function startWord() {
+  title.textContent = "Word Scramble";
+  const words = ["PLANET", "GARDEN", "POCKET", "BRIGHT", "STREAM", "PUZZLE", "MARKET", "JUNGLE", "SILVER", "ROCKET", "CANDLE", "WINTER"];
+  let answer = "", score = 0, round = 0;
+  stage.innerHTML = `<form class="classic-game word-game"><div class="game-meta"><span>Score <b id="wordScore">0</b></span><span>Round <b id="wordRound">1/10</b></span></div><p class="game-hint">Unscramble the letters.</p><div class="scrambled-word" id="scrambledWord"></div><div class="word-entry"><input id="wordInput" type="text" autocomplete="off" placeholder="Your guess" maxlength="8" aria-label="Enter unscrambled word"><button class="play-button" type="submit">Guess <b>↗</b></button></div><div class="word-feedback" id="wordFeedback" aria-live="polite"></div></form>`;
+  const input = document.getElementById("wordInput");
+  function nextWord() {
+    answer = words[Math.floor(Math.random() * words.length)];
+    let mixed = answer;
+    while (mixed === answer) mixed = answer.split("").sort(() => Math.random() - .5).join("");
+    document.getElementById("scrambledWord").textContent = mixed.split("").join(" ");
+    input.value = "";
+    input.focus();
+  }
+  stage.querySelector("form").addEventListener("submit", (event) => {
+    event.preventDefault();
+    if (input.value.trim().toUpperCase() !== answer) {
+      document.getElementById("wordFeedback").textContent = "Not quite. Try another guess.";
+      return;
+    }
+    score += 10; round += 1;
+    document.getElementById("wordScore").textContent = score;
+    if (round === 10) {
+      stage.querySelector(".word-game").innerHTML = `<p class="eyebrow">All words solved</p><div class="game-result">${score}</div><button class="play-button restart-game" type="button">Play again <b>↻</b></button>`;
+      stage.querySelector(".restart-game").addEventListener("click", () => restartGame(startWord));
+      return;
+    }
+    document.getElementById("wordRound").textContent = `${round + 1}/10`;
+    document.getElementById("wordFeedback").textContent = "Correct! Next word…";
+    nextWord();
+  });
+  nextWord();
+}
+
+function startReaction() {
+  title.textContent = "Reaction Rush";
+  let state = "idle", startedAt = 0, tries = 0, total = 0, timeout;
+  stage.innerHTML = `<div class="classic-game reaction-game"><div class="game-meta"><span>Round <b id="reactionRound">1/5</b></span><span>Average <b id="reactionAverage">—</b></span></div><button class="reaction-button" id="reactionButton">Tap to start</button><p class="game-message" id="reactionMessage">Wait for green, then tap quickly.</p></div>`;
+  const button = document.getElementById("reactionButton");
+  function begin() {
+    state = "waiting"; button.classList.remove("ready"); button.textContent = "Wait…";
+    document.getElementById("reactionMessage").textContent = "Wait for green…";
+    timeout = setTimeout(() => {
+      if (state !== "waiting") return;
+      state = "ready"; startedAt = performance.now(); button.classList.add("ready"); button.textContent = "TAP!";
+    }, 900 + Math.random() * 2200);
+  }
+  button.addEventListener("click", () => {
+    if (state === "done") return;
+    if (state === "idle") { begin(); return; }
+    if (state === "waiting") {
+      clearTimeout(timeout); state = "idle"; button.textContent = "Too soon — try again"; button.classList.remove("ready");
+      document.getElementById("reactionMessage").textContent = "Tap the button to retry.";
+      return;
+    }
+    const reaction = Math.round(performance.now() - startedAt);
+    total += reaction; tries += 1;
+    document.getElementById("reactionAverage").textContent = `${Math.round(total / tries)} ms`;
+    if (tries === 5) {
+      state = "done"; button.textContent = `${Math.round(total / tries)} ms`; button.classList.remove("ready");
+      document.getElementById("reactionMessage").textContent = "Five rounds complete!";
+      const again = document.createElement("button");
+      again.className = "text-button"; again.textContent = "Play again"; again.addEventListener("click", () => restartGame(startReaction));
+      stage.querySelector(".reaction-game").append(again);
+      return;
+    }
+    state = "idle";
+    document.getElementById("reactionRound").textContent = `${tries + 1}/5`;
+    button.classList.remove("ready"); button.textContent = `${reaction} ms — next`;
+  });
+  gameCleanup = () => clearTimeout(timeout);
+}
+
+function startWhack() {
+  title.textContent = "Whack-a-Tile";
+  let time = 20, score = 0, target = Math.floor(Math.random() * 9), ended = false;
+  stage.innerHTML = `<div class="classic-game whack-game"><div class="game-meta"><span>Score <b id="whackScore">0</b></span><span>Time <b id="whackTime">20</b></span></div><p class="game-hint">Tap the lit tile!</p><div class="whack-board">${Array.from({ length: 9 }, (_, i) => `<button data-whack="${i}" aria-label="Tile ${i + 1}"></button>`).join("")}</div></div>`;
+  const cells = [...stage.querySelectorAll("[data-whack]")];
+  function render() { cells.forEach((cell, i) => cell.classList.toggle("target", i === target)); }
+  cells.forEach((cell) => cell.addEventListener("click", () => {
+    if (ended) return;
+    if (Number(cell.dataset.whack) === target) {
+      score += 1; target = Math.floor(Math.random() * 9);
+      document.getElementById("whackScore").textContent = score;
+      render();
+    }
+  }));
+  render();
+  const moveTimer = setInterval(() => { if (!ended) { target = Math.floor(Math.random() * 9); render(); } }, 700);
+  const timer = setInterval(() => {
+    time -= 1; document.getElementById("whackTime").textContent = time;
+    if (time === 0) {
+      ended = true; clearInterval(timer); clearInterval(moveTimer);
+      stage.querySelector(".whack-game").innerHTML = `<p class="eyebrow">Final score</p><div class="game-result">${score}</div><button class="play-button restart-game">Play again <b>↻</b></button>`;
+      stage.querySelector(".restart-game").addEventListener("click", () => restartGame(startWhack));
+    }
+  }, 1000);
+  gameCleanup = () => { clearInterval(timer); clearInterval(moveTimer); };
+}
+
+function startSimon() {
+  title.textContent = "Simon Sequence";
+  const colors = ["green", "red", "yellow", "blue"];
+  let sequence = [], position = 0, accepting = false, active = true, timeouts = [];
+  stage.innerHTML = `<div class="classic-game simon-game"><div class="game-meta"><span>Level <b id="simonLevel">0</b></span><button class="text-button" data-new>Start over</button></div><div class="simon-board">${colors.map((color, i) => `<button class="simon-pad ${color}" data-simon="${i}" aria-label="${color}"></button>`).join("")}</div><p class="game-message" id="simonMessage">Watch the pattern, then repeat it.</p></div>`;
+  const pads = [...stage.querySelectorAll("[data-simon]")];
+  function later(fn, delay) { const id = setTimeout(fn, delay); timeouts.push(id); }
+  function flash(index, length = 320) {
+    const pad = pads[index]; pad.classList.add("lit");
+    later(() => pad.classList.remove("lit"), length);
+  }
+  function playSequence() {
+    accepting = false; position = 0;
+    document.getElementById("simonMessage").textContent = "Watch the pattern…";
+    sequence.forEach((index, i) => {
+      later(() => { if (active) flash(index); }, 450 + i * 650);
+    });
+    later(() => {
+      if (active) {
+        accepting = true;
+        document.getElementById("simonMessage").textContent = "Your turn!";
+      }
+    }, 500 + sequence.length * 650);
+  }
+  function nextRound() {
+    sequence.push(Math.floor(Math.random() * 4));
+    document.getElementById("simonLevel").textContent = sequence.length;
+    playSequence();
+  }
+  pads.forEach((pad) => pad.addEventListener("click", () => {
+    if (!accepting || !active) return;
+    const pressed = Number(pad.dataset.simon);
+    flash(pressed, 150);
+    if (pressed !== sequence[position]) {
+      active = false; accepting = false;
+      document.getElementById("simonMessage").textContent = `Wrong pattern — you reached level ${sequence.length}.`;
+      const again = document.createElement("button");
+      again.className = "text-button"; again.textContent = "Play again"; again.addEventListener("click", () => restartGame(startSimon));
+      stage.querySelector(".simon-game").append(again);
+      return;
+    }
+    position += 1;
+    if (position === sequence.length) {
+      accepting = false;
+      later(() => { if (active) nextRound(); }, 600);
+    }
+  }));
+  stage.querySelector("[data-new]").addEventListener("click", () => restartGame(startSimon));
+  nextRound();
+  gameCleanup = () => { active = false; timeouts.forEach(clearTimeout); };
+}
+
+function startTicTacToe() {
+  title.textContent = "Tic Tac Toe";
+  let board = Array(9).fill(""), finished = false;
+  stage.innerHTML = `<div class="classic-game ttt-game-wrap"><div class="game-actions"><button class="text-button" data-new>New game</button></div><div class="ttt-board">${board.map((_, i) => `<button data-ttt="${i}" aria-label="Cell ${i + 1}"></button>`).join("")}</div><p class="game-message" id="tttMessage">Your turn — you are X.</p></div>`;
+  function result() {
+    const lines = [[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+    for (const [a, b, c] of lines) if (board[a] && board[a] === board[b] && board[a] === board[c]) return board[a];
+    return board.every(Boolean) ? "draw" : "";
+  }
+  function render() {
+    stage.querySelectorAll("[data-ttt]").forEach((button) => {
+      const value = board[Number(button.dataset.ttt)];
+      button.textContent = value === "X" ? "×" : value === "O" ? "○" : "";
+      button.className = value.toLowerCase();
+    });
+  }
+  function finish() {
+    const winner = result();
+    if (!winner) return false;
+    finished = true;
+    document.getElementById("tttMessage").textContent = winner === "draw" ? "It's a draw!" : winner === "X" ? "You win!" : "Computer wins!";
+    return true;
+  }
+  stage.querySelectorAll("[data-ttt]").forEach((button) => button.addEventListener("click", () => {
+    const index = Number(button.dataset.ttt);
+    if (finished || board[index]) return;
+    board[index] = "X"; render();
+    if (finish()) return;
+    const open = board.map((value, i) => value ? -1 : i).filter((i) => i >= 0);
+    if (!open.length) return;
+    board[open[Math.floor(Math.random() * open.length)]] = "O"; render(); finish();
+  }));
+  stage.querySelector("[data-new]").addEventListener("click", () => restartGame(startTicTacToe));
 }
