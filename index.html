@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Lukhas Rules</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2366f2ff'/%3E%3Ctext x='32' y='43' text-anchor='middle' font-family='Arial' font-size='38' font-weight='700' fill='%23091014'%3EN%3C/text%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="#" aria-label="Neon Arcade home">
+      <span class="brand-mark">N</span>
+      <span>LUKHAS<span> RULES</span></span>
+    </a>
+    <nav class="nav" aria-label="Main navigation">
+      <a class="active" href="#games">Games</a>
+      <a href="#categories">Categories</a>
+      <a href="#launchers">Launchers</a>
+      <a href="#leaderboard">Leaderboard</a>
+    </nav>
+    <label class="search">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m21 21-4.35-4.35m1.35-5.15a6.5 6.5 0 1 1-13 0 6.5 6.5 0 0 1 13 0Z"/></svg>
+      <input id="searchInput" type="search" placeholder="Search games..." autocomplete="off">
+      <kbd>/</kbd>
+    </label>
+    <button class="privacy-button" id="privacySettingsButton" type="button" aria-label="Privacy settings" title="Privacy settings">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 3v5c0 4.6-2.9 8.2-7 10-4.1-1.8-7-5.4-7-10V6l7-3z"/><path d="M12 8v8M8 12h8"/></svg>
+    </button>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="hero-copy">
+        <p class="eyebrow"><span></span> Featured game</p>
+        <h1>Math <em>Blitz</em></h1>
+        <p>Race the clock, solve quick equations, and chase a new high score.</p>
+        <button class="play-button" data-game="math">
+          <span>Play now</span>
+          <b>▶</b>
+        </button>
+      </div>
+      <div class="hero-art" aria-hidden="true">
+        <div class="orbit orbit-one"></div>
+        <div class="orbit orbit-two"></div>
+        <div class="math-card card-a">7 <b>×</b> 8</div>
+        <div class="math-card card-b">42 <b>÷</b> 6</div>
+        <div class="math-card card-c">12 <b>+</b> 9</div>
+        <div class="core">=</div>
+      </div>
+    </section>
+
+    <section class="games-section" id="games">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow"><span></span> Start playing</p>
+          <h2>Popular games</h2>
+        </div>
+        <div class="filters" id="categories" role="tablist" aria-label="Game categories">
+          <button class="filter active" data-filter="all">All</button>
+          <button class="filter" data-filter="math">Math</button>
+          <button class="filter" data-filter="puzzle">Puzzle</button>
+          <button class="filter" data-filter="arcade">Arcade</button>
+        </div>
+      </div>
+
+      <div class="game-grid" id="gameGrid">
+        <article class="game-card" data-category="math" data-name="math blitz">
+          <div class="card-preview preview-math">
+            <div class="preview-grid"></div>
+            <div class="equation"><span>8 × 7</span><b>=</b><strong>56</strong></div>
+            <button class="card-play" data-game="math" aria-label="Play Math Blitz">▶</button>
+          </div>
+          <div class="card-info"><div><h3>Math Blitz</h3><p>Quick-fire math</p></div><span class="badge math">Math</span></div>
+        </article>
+
+        <article class="game-card" data-category="puzzle" data-name="memory match">
+          <div class="card-preview preview-memory">
+            <div class="memory-icons"><span>◆</span><span>●</span><span>▲</span><span>◆</span></div>
+            <button class="card-play" data-game="memory" aria-label="Play Memory Match">▶</button>
+          </div>
+          <div class="card-info"><div><h3>Memory Match</h3><p>Find every pair</p></div><span class="badge puzzle">Puzzle</span></div>
+        </article>
+
+        <article class="game-card" data-category="arcade" data-name="neon snake">
+          <div class="card-preview preview-snake">
+            <div class="snake-path"><i></i><i></i><i></i><i></i><i></i><b></b></div>
+            <button class="card-play" data-game="snake" aria-label="Play Neon Snake">▶</button>
+          </div>
+          <div class="card-info"><div><h3>Neon Snake</h3><p>Classic arcade</p></div><span class="badge arcade">Arcade</span></div>
+        </article>
+
+        <article class="game-card" data-category="puzzle" data-name="tic tac toe">
+          <div class="card-preview preview-tictactoe">
+            <div class="ttt"><span>×</span><span></span><span>○</span><span></span><span>×</span><span></span><span>○</span><span></span><span>×</span></div>
+            <button class="card-play" data-game="tictactoe" aria-label="Play Tic Tac Toe">▶</button>
+          </div>
+          <div class="card-info"><div><h3>Tic Tac Toe</h3><p>Outsmart the bot</p></div><span class="badge puzzle">Puzzle</span></div>
+        </article>
+      </div>
+    </section>
+
+    <section class="launchers" id="launchers">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow"><span></span> Quick launch</p>
+          <h2>Switch games</h2>
+        </div>
+        <label class="launcher-select">
+          <span>Launcher</span>
+          <select id="launcherSelect" aria-label="Choose a game launcher">
+            <option value="https://www.crazygames.com/">CrazyGames</option>
+            <option value="https://poki.com/">Poki</option>
+            <option value="https://itch.io/games/html5">itch.io</option>
+            <option value="https://www.miniplay.com/">MiniPlay</option>
+            <option value="https://www.agame.com/">Agame</option>
+            <option value="https://www.kongregate.com/">Kongregate</option>
+            <option value="https://www.addictinggames.com/">Addicting Games</option>
+            <option value="https://www.gamepix.com/">GamePix</option>
+            <option value="https://html5games.com/">HTML5 Games</option>
+            <option value="https://www.y8.com/">Y8</option>
+          </select>
+        </label>
+        <label class="launcher-select">
+          <span>Proxy</span>
+          <select id="proxySelect" aria-label="Choose a proxy">
+            <option value="direct">Direct</option>
+            <option value="/epoxy/">Epoxy</option>
+            <option value="/openssl/">OpenSSL</option>
+          </select>
+        </label>
+      </div>
+      <div class="launcher-frame-wrap">
+        <div class="launcher-toolbar">
+          <span class="status-dot"></span>
+          <b id="launcherName">CrazyGames</b>
+          <button id="openLauncher" type="button">Open in new tab ↗</button>
+        </div>
+        <iframe id="launcherFrame" title="Game launcher" src="https://www.crazygames.com/" loading="lazy" referrerpolicy="no-referrer" sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-presentation"></iframe>
+      </div>
+    </section>
+
+    <section class="leaderboard" id="leaderboard">
+      <p class="eyebrow"><span></span> This week</p>
+      <h2>Top players</h2>
+      <div class="leader-list">
+        <div><b>1</b><span class="avatar cyan">VX</span><strong>VoidX</strong><em>12,840</em></div>
+        <div><b>2</b><span class="avatar pink">K7</span><strong>NovaKid</strong><em>11,620</em></div>
+        <div><b>3</b><span class="avatar gold">ZM</span><strong>ZeroMind</strong><em>10,950</em></div>
+      </div>
+    </section>
+  </main>
+
+  <div class="modal privacy-modal" id="privacyModal" role="dialog" aria-modal="true" aria-labelledby="privacyTitle">
+    <div class="modal-panel privacy-panel">
+      <button class="close-modal" id="closePrivacy" aria-label="Close privacy settings">×</button>
+      <p class="eyebrow"><span></span> Safety</p>
+      <h2 id="privacyTitle">Privacy settings</h2>
+      <div class="privacy-grid">
+        <label class="setting-row">
+          <span><b>Panic key</b><small id="panicKeyHint">Press ` to cover this tab</small></span>
+          <button class="key-capture" id="panicKeyButton" type="button">`</button>
+        </label>
+        <label class="setting-row">
+          <span><b>Auto cover</b><small>Cover when the tab is hidden</small></span>
+          <input id="autoCover" type="checkbox" checked>
+        </label>
+        <label class="setting-row">
+          <span><b>Tab disguise</b><small>Change title and favicon</small></span>
+          <input id="tabDisguise" type="checkbox" checked>
+        </label>
+        <label class="setting-row">
+          <span><b>Confirm before leave</b><small>Warn before closing or navigating away</small></span>
+          <input id="confirmLeave" type="checkbox" checked>
+        </label>
+        <label class="setting-row cover-url-row">
+          <span><b>Cover page</b><small>Open this address for panic or auto cover</small></span>
+          <select id="coverPreset" aria-label="Cover page">
+            <option value="https://www.google.com/search?q=classroom+schedule">Google Classroom Schedule</option>
+            <option value="https://docs.google.com/document/u/0/">Google Docs</option>
+            <option value="https://drive.google.com/">Google Drive</option>
+            <option value="https://www.khanacademy.org/">Khan Academy</option>
+          </select>
+        </label>
+      </div>
+      <button class="cover-now" id="coverNow" type="button">Cover now</button>
+    </div>
+  </div>
+
+  <div class="modal" id="gameModal" role="dialog" aria-modal="true" aria-labelledby="gameTitle">
+    <div class="modal-panel">
+      <button class="close-modal" aria-label="Close game">×</button>
+      <h2 id="gameTitle"></h2>
+      <div id="gameStage"></div>
+    </div>
+  </div>
+  <script src="app.js"></script>
+</body>
+</html>
