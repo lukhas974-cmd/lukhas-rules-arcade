@@ -91,8 +91,9 @@ updatePanicKeyLabel();
 updateBeforeUnload();
 applyTabDisguise(tabDisguise.checked);
 
-document.querySelectorAll("[data-game]").forEach((button) => {
-  button.addEventListener("click", () => openGame(button.dataset.game));
+document.addEventListener("click", (event) => {
+  const button = event.target.closest("[data-game]");
+  if (button) openGame(button.dataset.game);
 });
 document.querySelector("#gameModal .close-modal").addEventListener("click", closeGame);
 modal.addEventListener("click", (event) => { if (event.target === modal) closeGame(); });
@@ -104,17 +105,37 @@ document.addEventListener("keydown", (event) => {
   }
 });
 
-function filterGames() {
+let catalogPage = 1;
+const catalogPageSize = 100;
+
+function filterGames(resetPage = true) {
+  if (resetPage) catalogPage = 1;
   const query = document.getElementById("searchInput").value.trim().toLowerCase();
-  let visible = 0;
-  document.querySelectorAll(".game-card").forEach((card) => {
+  const matches = [...document.querySelectorAll(".game-card")].filter((card) => {
     const categoryMatches = selectedCategory === "all" || card.dataset.category === selectedCategory;
     const searchMatches = card.dataset.name.includes(query);
-    card.hidden = !(categoryMatches && searchMatches);
-    if (!card.hidden) visible += 1;
+    return categoryMatches && searchMatches;
   });
-  document.getElementById("emptyGames").hidden = visible > 0;
+  const pageCount = Math.max(1, Math.ceil(matches.length / catalogPageSize));
+  catalogPage = Math.min(catalogPage, pageCount);
+  document.querySelectorAll(".game-card").forEach((card) => { card.hidden = true; });
+  matches.slice((catalogPage - 1) * catalogPageSize, catalogPage * catalogPageSize).forEach((card) => { card.hidden = false; });
+  document.getElementById("emptyGames").hidden = matches.length > 0;
+  document.getElementById("catalogPage").textContent = `Page ${catalogPage} of ${pageCount} · ${matches.length} games`;
+  document.getElementById("catalogPrev").disabled = catalogPage <= 1;
+  document.getElementById("catalogNext").disabled = catalogPage >= pageCount;
 }
+
+document.getElementById("catalogPrev").addEventListener("click", () => {
+  catalogPage -= 1;
+  filterGames(false);
+  document.getElementById("games").scrollIntoView({ behavior: "smooth", block: "start" });
+});
+document.getElementById("catalogNext").addEventListener("click", () => {
+  catalogPage += 1;
+  filterGames(false);
+  document.getElementById("games").scrollIntoView({ behavior: "smooth", block: "start" });
+});
 
 document.querySelectorAll(".category-link").forEach((button) => {
   button.addEventListener("click", () => {
@@ -142,6 +163,38 @@ document.getElementById("webSearchForm").addEventListener("submit", (event) => {
   window.onbeforeunload = null;
   window.location.assign(searchEngines[engineSelect.value] + encodeURIComponent(query));
 });
+
+const generatedAdjectives = [
+  "Neon", "Turbo", "Mystic", "Cosmic", "Wild", "Crystal", "Pixel", "Velvet",
+  "Electric", "Shadow", "Nova", "Golden", "Quantum", "Cyber", "Frost", "Rocket"
+];
+const generatedSubjects = [
+  "Dash", "Sprint", "Pop", "Blitz", "Rush", "Quest", "Bounce", "Jump",
+  "Strike", "Puzzle", "Drift", "Smash", "Chase", "Blast", "Orbit", "Maze"
+];
+const generatedIcons = ["★", "◆", "●", "▲", "⚡", "✦", "◈", "●"];
+const generatedCategories = ["arcade", "puzzle", "quick"];
+
+const generatedFragment = document.createDocumentFragment();
+for (let number = 1; number <= 1000; number += 1) {
+  const adjective = generatedAdjectives[(number - 1) % generatedAdjectives.length];
+  const subject = generatedSubjects[Math.floor((number - 1) / generatedAdjectives.length) % generatedSubjects.length];
+  const name = `${adjective} ${subject} ${number}`;
+  const category = generatedCategories[(number - 1) % generatedCategories.length];
+  const icon = generatedIcons[(number - 1) % generatedIcons.length];
+  const card = document.createElement("article");
+  card.className = "game-card generated-card";
+  card.dataset.category = "generated";
+  card.dataset.name = `${name} ${category} original browser game`;
+  card.dataset.variant = String(number);
+  card.innerHTML = `
+    <div class="card-preview fun-preview generated-preview"><div class="game-art">${icon}</div><button class="card-play" data-game="generated-${number}" aria-label="Play ${name}">▶</button></div>
+    <div class="card-info"><div><h3>${name}</h3><p>Original challenge · set ${number}</p></div><span class="badge generated">${category}</span></div>
+  `;
+  generatedFragment.appendChild(card);
+}
+document.getElementById("gameGrid").appendChild(generatedFragment);
+filterGames();
 
 const gameNames = {
   snake: "Neon Snake",
@@ -194,12 +247,59 @@ const gameStarts = {
   rail: startRailRunner
 };
 
+function startGenerated(number) {
+  const adjectives = ["NEON", "COSMIC", "PIXEL", "TURBO", "FROST", "NOVA"];
+  const theme = adjectives[(number - 1) % adjectives.length];
+  const gridSize = 3 + (number % 3);
+  const seconds = 20 + (number % 11);
+  let score = 0, timeLeft = seconds, active = true, targetIndex = randomInt(0, gridSize * gridSize - 1);
+  const shell = gameShell(`
+    ${scoreLine(`${theme} SCORE`, 0)}
+    <div class="generated-clock">${timeLeft}s</div>
+    <div class="generated-target-board" style="grid-template-columns:repeat(${gridSize},1fr)">
+      ${Array.from({ length: gridSize * gridSize }, (_, index) => `<button class="generated-target" data-target="${index}" aria-label="Target ${index + 1}"></button>`).join("")}
+    </div>
+  `, `Challenge ${number}: hit the glowing target, then chase the next one.`);
+  const targets = [...shell.querySelectorAll(".generated-target")];
+  const renderTarget = () => {
+    targets.forEach((target, index) => target.classList.toggle("active", index === targetIndex));
+  };
+  targets.forEach((target, index) => target.addEventListener("click", () => {
+    if (!active || index !== targetIndex) {
+      if (active) gameMessage("Miss — keep chasing the glow.");
+      return;
+    }
+    score += 10;
+    setScore(score);
+    targetIndex = randomInt(0, targets.length - 1);
+    renderTarget();
+  }));
+  renderTarget();
+  const timer = setInterval(() => {
+    timeLeft -= 1;
+    shell.querySelector(".generated-clock").textContent = `${timeLeft}s`;
+    if (timeLeft <= 0) {
+      active = false;
+      clearInterval(timer);
+      gameMessage(`Time! ${score} points in challenge ${number}.`);
+    }
+  }, 1000);
+  gameCleanup = () => { active = false; clearInterval(timer); };
+}
+
 function openGame(game) {
   gameCleanup();
   gameCleanup = () => {};
   modal.classList.add("open");
-  title.textContent = gameNames[game] || "Arcade Game";
-  gameStarts[game]?.();
+  if (game.startsWith("generated-")) {
+    const number = Number(game.slice("generated-".length));
+    const card = document.querySelector(`[data-variant="${number}"]`);
+    title.textContent = card?.querySelector("h3")?.textContent || `Original Challenge ${number}`;
+    startGenerated(number);
+  } else {
+    title.textContent = gameNames[game] || "Arcade Game";
+    gameStarts[game]?.();
+  }
 }
 
 function closeGame() {

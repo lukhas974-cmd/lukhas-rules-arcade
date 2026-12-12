@@ -411,6 +411,17 @@ main { max-width:none;width:100%;min-width:0;margin:0;padding:0 0 60px }
 .preview-simon { background-color: #1d2735; }
 .preview-rps { background-color: #352821; }
 .preview-rail { background-color: #152938; }
+.badge.generated { color: #be9cff; background: rgba(158,124,255,.12); }
+.generated-preview { background-color: #181729; background-image: radial-gradient(circle at 50% 45%, hsla(calc(var(--variant, 210)), 80%, 65%, .22), transparent 58%), linear-gradient(rgba(255,255,255,.025) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.025) 1px, transparent 1px); background-size: auto,22px 22px,22px 22px; }
+.generated-card[data-variant]{ --variant: 210; }
+.catalog-pagination { display:flex;justify-content:center;align-items:center;gap:12px;margin:28px 0 4px }
+.catalog-pagination button { min-height:38px;border:1px solid #303644;border-radius:8px;background:#171b24;color:#dce1ea;padding:0 12px;font-size:12px;font-weight:800 }
+.catalog-pagination button:disabled { opacity:.38;cursor:not-allowed }
+.catalog-pagination span { min-width:210px;color:#929bab;text-align:center;font-size:11px;font-weight:800 }
+.generated-target-board { display:grid;gap:8px;width:min(100%,340px);aspect-ratio:1;margin:10px auto }
+.generated-target { border:1px solid #303644;border-radius:10px;background:#171b24;touch-action:manipulation }
+.generated-target.active { border-color:var(--cyan);background:var(--cyan);box-shadow:0 0 25px rgba(102,242,255,.55) }
+.generated-clock { margin:6px 0;color:var(--cyan);font:800 24px "Space Grotesk" }
 .badge.quick { color: #ffcc70; background: rgba(255,204,112,.12); }
 .arcade-game { width: min(100%, 400px); text-align: center; }
 .arcade-canvas {
