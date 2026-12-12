@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Lukhas Rules</title>
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2366f2ff'/%3E%3Ctext x='32' y='43' text-anchor='middle' font-family='Arial' font-size='38' font-weight='700' fill='%23091014'%3EN%3C/text%3E%3C/svg%3E">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2366f2ff'/%3E%3Ctext x='32' y='43' text-anchor='middle' font-family='Arial' font-size='38' font-weight='700' fill='%23091014'%3EL%3C/text%3E%3C/svg%3E">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
@@ -13,14 +13,12 @@
 <body>
   <header class="topbar">
     <a class="brand" href="#" aria-label="Neon Arcade home">
-      <span class="brand-mark">N</span>
+      <span class="brand-mark">L</span>
       <span>LUKHAS<span> RULES</span></span>
     </a>
     <nav class="nav" aria-label="Main navigation">
       <a class="active" href="#games">Games</a>
-      <a href="#categories">Categories</a>
-      <a href="#launchers">Launchers</a>
-      <a href="#leaderboard">Leaderboard</a>
+      <a href="#web-search">Web search</a>
     </nav>
     <label class="search">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m21 21-4.35-4.35m1.35-5.15a6.5 6.5 0 1 1-13 0 6.5 6.5 0 0 1 13 0Z"/></svg>
@@ -36,9 +34,9 @@
     <section class="hero">
       <div class="hero-copy">
         <p class="eyebrow"><span></span> Featured game</p>
-        <h1>Pulse <em>Tap</em></h1>
-        <p>Catch the glowing tiles, build a streak, and beat your best score.</p>
-        <button class="play-button" data-game="pulse">
+        <h1>Classic <em>Arcade</em></h1>
+        <p>Play timeless favorites, rebuilt as free browser games for Lukhas Rules.</p>
+        <button class="play-button" data-game="snake">
           <span>Play now</span>
           <b>▶</b>
         </button>
@@ -46,10 +44,10 @@
       <div class="hero-art" aria-hidden="true">
         <div class="orbit orbit-one"></div>
         <div class="orbit orbit-two"></div>
-        <div class="math-card card-a">TAP <b>●</b></div>
-        <div class="math-card card-b">＋ <b>STREAK</b></div>
-        <div class="math-card card-c">GO <b>↗</b></div>
-        <div class="core">✦</div>
+        <div class="math-card card-a">SNAKE <b>↗</b></div>
+        <div class="math-card card-b">2048 <b>+</b></div>
+        <div class="math-card card-c">PONG <b>●</b></div>
+        <div class="core">★</div>
       </div>
     </section>
 
@@ -57,99 +55,69 @@
       <div class="section-heading">
         <div>
           <p class="eyebrow"><span></span> Start playing</p>
-          <h2>Fresh games</h2>
+          <h2>Classic games</h2>
         </div>
         <div class="filters" id="categories" role="tablist" aria-label="Game categories">
           <button class="filter active" data-filter="all">All</button>
           <button class="filter" data-filter="puzzle">Puzzle</button>
-          <button class="filter" data-filter="word">Word</button>
           <button class="filter" data-filter="arcade">Arcade</button>
         </div>
       </div>
 
       <div class="game-grid" id="gameGrid">
-        <article class="game-card" data-category="arcade" data-name="pulse tap reflex">
-          <div class="card-preview preview-pulse">
-            <div class="pulse-dots"><i></i><i></i><i class="lit"></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
-            <button class="card-play" data-game="pulse" aria-label="Play Pulse Tap">▶</button>
+        <article class="game-card" data-category="arcade" data-name="snake">
+          <div class="card-preview preview-snake-classic">
+            <div class="classic-snake"><i></i><i></i><i></i><i></i><b></b></div>
+            <button class="card-play" data-game="snake" aria-label="Play Snake">▶</button>
           </div>
-          <div class="card-info"><div><h3>Pulse Tap</h3><p>Reflex challenge</p></div><span class="badge arcade">Arcade</span></div>
+          <div class="card-info"><div><h3>Snake</h3><p>Eat, grow, survive</p></div><span class="badge arcade">Arcade</span></div>
         </article>
 
-        <article class="game-card" data-category="puzzle" data-name="block drop blocks puzzle">
-          <div class="card-preview preview-blocks">
-            <div class="block-art"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
-            <button class="card-play" data-game="blocks" aria-label="Play Block Drop">▶</button>
+        <article class="game-card" data-category="puzzle" data-name="2048 number merge">
+          <div class="card-preview preview-2048">
+            <div class="tiles-2048"><i>2</i><i>8</i><i>16</i><i>32</i></div>
+            <button class="card-play" data-game="2048" aria-label="Play 2048">▶</button>
           </div>
-          <div class="card-info"><div><h3>Block Drop</h3><p>Clear rows & columns</p></div><span class="badge puzzle">Puzzle</span></div>
+          <div class="card-info"><div><h3>2048</h3><p>Merge tiles to win</p></div><span class="badge puzzle">Puzzle</span></div>
         </article>
 
-        <article class="game-card" data-category="word" data-name="word surge word puzzle">
-          <div class="card-preview preview-word">
-            <div class="word-art"><span>W</span><span>O</span><span>R</span><span>D</span></div>
-            <button class="card-play" data-game="word" aria-label="Play Word Surge">▶</button>
+        <article class="game-card" data-category="puzzle" data-name="minesweeper mines">
+          <div class="card-preview preview-mines">
+            <div class="mine-art"><i>1</i><i>2</i><i>1</i><i>💣</i><i>1</i><i>1</i><i>2</i><i>1</i><i>1</i></div>
+            <button class="card-play" data-game="mines" aria-label="Play Minesweeper">▶</button>
           </div>
-          <div class="card-info"><div><h3>Word Surge</h3><p>Unscramble the word</p></div><span class="badge word">Word</span></div>
+          <div class="card-info"><div><h3>Minesweeper</h3><p>Clear the board safely</p></div><span class="badge puzzle">Puzzle</span></div>
         </article>
 
-        <article class="game-card" data-category="arcade" data-name="orbit dash dodge">
-          <div class="card-preview preview-orbit">
-            <div class="orbit-art"><i></i><i></i><i></i><b>◆</b></div>
-            <button class="card-play" data-game="orbit" aria-label="Play Orbit Dash">▶</button>
+        <article class="game-card" data-category="arcade" data-name="pong">
+          <div class="card-preview preview-pong">
+            <div class="pong-art"><i></i><b></b><i></i></div>
+            <button class="card-play" data-game="pong" aria-label="Play Pong">▶</button>
           </div>
-          <div class="card-info"><div><h3>Orbit Dash</h3><p>Dodge the incoming</p></div><span class="badge arcade">Arcade</span></div>
+          <div class="card-info"><div><h3>Pong</h3><p>First to 5 wins</p></div><span class="badge arcade">Arcade</span></div>
         </article>
       </div>
     </section>
 
-    <section class="launchers" id="launchers">
+    <section class="web-search" id="web-search">
       <div class="section-heading">
         <div>
-          <p class="eyebrow"><span></span> Quick launch</p>
-          <h2>Switch games</h2>
+          <p class="eyebrow"><span></span> Search the web</p>
+          <h2>Pick a search engine</h2>
         </div>
-        <label class="launcher-select">
-          <span>Launcher</span>
-          <select id="launcherSelect" aria-label="Choose a game launcher">
-            <option value="https://www.crazygames.com/">CrazyGames</option>
-            <option value="https://poki.com/">Poki</option>
-            <option value="https://itch.io/games/html5">itch.io</option>
-            <option value="https://www.miniplay.com/">MiniPlay</option>
-            <option value="https://www.agame.com/">Agame</option>
-            <option value="https://www.kongregate.com/">Kongregate</option>
-            <option value="https://www.addictinggames.com/">Addicting Games</option>
-            <option value="https://www.gamepix.com/">GamePix</option>
-            <option value="https://html5games.com/">HTML5 Games</option>
-            <option value="https://www.y8.com/">Y8</option>
-          </select>
-        </label>
-        <label class="launcher-select">
-          <span>Proxy</span>
-          <select id="proxySelect" aria-label="Choose a proxy">
-            <option value="direct">Direct</option>
-            <option value="/epoxy/">Epoxy</option>
-            <option value="/openssl/">OpenSSL</option>
-          </select>
-        </label>
       </div>
-      <div class="launcher-frame-wrap">
-        <div class="launcher-toolbar">
-          <span class="status-dot"></span>
-          <b id="launcherName">CrazyGames</b>
-          <button id="openLauncher" type="button">Open in new tab ↗</button>
-        </div>
-        <iframe id="launcherFrame" title="Game launcher" src="https://www.crazygames.com/" loading="lazy" referrerpolicy="no-referrer" sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-presentation"></iframe>
-      </div>
-    </section>
-
-    <section class="leaderboard" id="leaderboard">
-      <p class="eyebrow"><span></span> This week</p>
-      <h2>Top players</h2>
-      <div class="leader-list">
-        <div><b>1</b><span class="avatar cyan">VX</span><strong>VoidX</strong><em>12,840</em></div>
-        <div><b>2</b><span class="avatar pink">K7</span><strong>NovaKid</strong><em>11,620</em></div>
-        <div><b>3</b><span class="avatar gold">ZM</span><strong>ZeroMind</strong><em>10,950</em></div>
-      </div>
+      <form class="web-search-form" id="webSearchForm">
+        <label class="sr-only" for="webSearchQuery">Search the web</label>
+        <input id="webSearchQuery" name="q" type="search" placeholder="Search anything..." autocomplete="off" required>
+        <label class="sr-only" for="searchEngine">Search engine</label>
+        <select id="searchEngine" aria-label="Choose search engine">
+          <option value="google">Google</option>
+          <option value="duckduckgo">DuckDuckGo</option>
+          <option value="brave">Brave</option>
+          <option value="bing">Bing</option>
+        </select>
+        <button class="play-button" type="submit">Search <b>⌕</b></button>
+      </form>
     </section>
   </main>
 

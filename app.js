@@ -1,6 +1,7 @@
 const modal = document.getElementById("gameModal");
 const stage = document.getElementById("gameStage");
 const title = document.getElementById("gameTitle");
+let gameCleanup = () => {};
 
 const privacyModal = document.getElementById("privacyModal");
 const privacySettingsButton = document.getElementById("privacySettingsButton");
@@ -50,13 +51,11 @@ privacyModal.addEventListener("click", (event) => {
   if (event.target === privacyModal) privacyModal.classList.remove("open");
 });
 document.getElementById("coverNow").addEventListener("click", coverTab);
-
 panicKeyButton.addEventListener("click", () => {
   capturingPanicKey = true;
   panicKeyButton.textContent = "Press key";
   panicKeyHint.textContent = "Choose a panic key";
 });
-
 document.addEventListener("keydown", (event) => {
   if (capturingPanicKey) {
     event.preventDefault();
@@ -68,11 +67,9 @@ document.addEventListener("keydown", (event) => {
   }
   if (event.key === panicKey && !document.querySelector(".privacy-modal.open")) coverTab();
 });
-
 document.addEventListener("visibilitychange", () => {
   if (document.hidden && autoCover.checked) coverTab();
 });
-
 tabDisguise.addEventListener("change", () => {
   applyTabDisguise(tabDisguise.checked);
   localStorage.setItem("neonTabDisguise", tabDisguise.checked ? "1" : "0");
@@ -96,11 +93,11 @@ applyTabDisguise(tabDisguise.checked);
 document.querySelectorAll("[data-game]").forEach((button) => {
   button.addEventListener("click", () => openGame(button.dataset.game));
 });
-document.querySelector(".close-modal").addEventListener("click", closeGame);
+document.querySelector("#gameModal .close-modal").addEventListener("click", closeGame);
 modal.addEventListener("click", (event) => { if (event.target === modal) closeGame(); });
 document.addEventListener("keydown", (event) => {
   if (event.key === "Escape") closeGame();
-  if (event.key === "/" && document.activeElement.tagName !== "INPUT") {
+  if (event.key === "/" && !["INPUT", "SELECT", "TEXTAREA"].includes(document.activeElement.tagName)) {
     event.preventDefault();
     document.getElementById("searchInput").focus();
   }
@@ -116,7 +113,6 @@ document.querySelectorAll(".filter").forEach((button) => {
     });
   });
 });
-
 document.getElementById("searchInput").addEventListener("input", (event) => {
   const query = event.target.value.toLowerCase();
   document.querySelectorAll(".game-card").forEach((card) => {
@@ -124,41 +120,31 @@ document.getElementById("searchInput").addEventListener("input", (event) => {
   });
 });
 
-const launcherSelect = document.getElementById("launcherSelect");
-const launcherFrame = document.getElementById("launcherFrame");
-const launcherName = document.getElementById("launcherName");
-const proxySelect = document.getElementById("proxySelect");
-
-function launcherUrl() {
-  const target = launcherSelect.value;
-  const proxy = proxySelect.value;
-  if (proxy === "direct") return target;
-  return `${proxy}?url=${encodeURIComponent(target)}`;
-}
-
-function updateLauncher() {
-  const selected = launcherSelect.options[launcherSelect.selectedIndex];
-  const proxy = proxySelect.options[proxySelect.selectedIndex].textContent;
-  launcherName.textContent = `${selected.textContent} · ${proxy}`;
-  launcherFrame.src = launcherUrl();
-}
-
-launcherSelect.addEventListener("change", updateLauncher);
-proxySelect.addEventListener("change", updateLauncher);
-
-document.getElementById("openLauncher").addEventListener("click", () => {
-  window.open(launcherUrl(), "_blank", "noopener,noreferrer");
+const searchEngines = {
+  google: "https://www.google.com/search?q=",
+  duckduckgo: "https://duckduckgo.com/?q=",
+  brave: "https://search.brave.com/search?q=",
+  bing: "https://www.bing.com/search?q="
+};
+const engineSelect = document.getElementById("searchEngine");
+const savedEngine = localStorage.getItem("lukhasSearchEngine");
+if (savedEngine && Object.hasOwn(searchEngines, savedEngine)) engineSelect.value = savedEngine;
+engineSelect.addEventListener("change", () => localStorage.setItem("lukhasSearchEngine", engineSelect.value));
+document.getElementById("webSearchForm").addEventListener("submit", (event) => {
+  event.preventDefault();
+  const query = document.getElementById("webSearchQuery").value.trim();
+  if (!query) return;
+  window.open(searchEngines[engineSelect.value] + encodeURIComponent(query), "_blank", "noopener,noreferrer");
 });
-
-let gameCleanup = () => {};
 
 function openGame(game) {
   gameCleanup();
+  gameCleanup = () => {};
   modal.classList.add("open");
-  if (game === "pulse") startPulse();
-  if (game === "blocks") startBlocks();
-  if (game === "word") startWord();
-  if (game === "orbit") startOrbit();
+  if (game === "snake") startSnake();
+  if (game === "2048") start2048();
+  if (game === "mines") startMines();
+  if (game === "pong") startPong();
 }
 
 function closeGame() {
@@ -166,212 +152,276 @@ function closeGame() {
   gameCleanup = () => {};
   modal.classList.remove("open");
   stage.innerHTML = "";
-  document.onkeydown = null;
 }
 
-function startPulse() {
-  title.textContent = "Pulse Tap";
-  let score = 0, time = 20, target = Math.floor(Math.random() * 9);
-  stage.innerHTML = `<div class="pulse-game"><div class="game-meta"><span>Score <b id="pulseScore">0</b></span><span>Time <b id="pulseTime">20</b></span></div><p>Tap the glowing tile!</p><div class="pulse-board">${Array.from({ length: 9 }, (_, i) => `<button aria-label="Tile ${i + 1}" data-tile="${i}"></button>`).join("")}</div></div>`;
-  const tiles = [...stage.querySelectorAll("[data-tile]")];
-  function showTarget() {
-    tiles.forEach((tile, i) => tile.classList.toggle("target", i === target));
-  }
-  tiles.forEach((tile) => tile.addEventListener("click", () => {
-    if (time <= 0) return;
-    if (Number(tile.dataset.tile) === target) {
-      score += 1;
-      document.getElementById("pulseScore").textContent = score;
-      target = Math.floor(Math.random() * 9);
-      showTarget();
-    } else {
-      score = Math.max(0, score - 1);
-      document.getElementById("pulseScore").textContent = score;
-    }
-  }));
-  showTarget();
-  const timer = setInterval(() => {
-    time -= 1;
-    document.getElementById("pulseTime").textContent = time;
-    if (time === 0) {
-      clearInterval(timer);
-      stage.querySelector(".pulse-game").innerHTML = `<p class="eyebrow">Final score</p><div class="game-result">${score}</div><button class="play-button restart-game">Play again <b>↻</b></button>`;
-      stage.querySelector(".restart-game").addEventListener("click", startPulse);
-    }
-  }, 1000);
-  gameCleanup = () => clearInterval(timer);
+function restartGame(start) {
+  gameCleanup();
+  gameCleanup = () => {};
+  start();
 }
 
-function startBlocks() {
-  title.textContent = "Block Drop";
-  const dimension = 8;
-  const shapes = [
-    [[0, 0]], [[0, 0], [1, 0]], [[0, 0], [0, 1]], [[0, 0], [1, 0], [0, 1]],
-    [[0, 0], [1, 0], [2, 0]], [[0, 0], [0, 1], [1, 1]], [[0, 0], [1, 0], [1, 1], [2, 1]]
-  ];
-  let board = Array.from({ length: dimension * dimension }, () => false);
-  let score = 0, selected = 0, pieces = [];
-  stage.innerHTML = `<div class="blocks-game"><div class="game-meta"><span>Score <b id="blocksScore">0</b></span><button class="text-button" id="blocksReset">Restart</button></div><div class="blocks-board">${board.map((_, i) => `<button data-cell="${i}" aria-label="Cell ${i + 1}"></button>`).join("")}</div><p class="blocks-hint">Choose a piece, then tap a starting cell.</p><div class="piece-tray" id="pieceTray"></div></div>`;
-  const cells = [...stage.querySelectorAll("[data-cell]")];
+function startSnake() {
+  title.textContent = "Snake";
+  stage.innerHTML = `<div class="classic-game snake-game"><div class="game-meta"><span>Score <b id="snakeScore">0</b></span><button class="text-button" data-restart>Restart</button></div><canvas id="snakeCanvas" width="360" height="360" aria-label="Snake game board"></canvas><div class="game-controls"><button data-dir="up" aria-label="Up">↑</button></div><div class="game-controls"><button data-dir="left" aria-label="Left">←</button><button data-dir="down" aria-label="Down">↓</button><button data-dir="right" aria-label="Right">→</button></div><p class="game-hint">Use arrow keys or the buttons.</p></div>`;
+  const canvas = document.getElementById("snakeCanvas"), ctx = canvas.getContext("2d"), cell = 20, cells = 18;
+  let snake = [{ x: 8, y: 9 }, { x: 7, y: 9 }, { x: 6, y: 9 }];
+  let direction = { x: 1, y: 0 }, nextDirection = direction, score = 0, food = spawnFood();
+  let ended = false;
 
-  function canPlace(shape, x, y, current = board) {
-    return shape.every(([dx, dy]) => {
-      const xx = x + dx, yy = y + dy;
-      return xx >= 0 && xx < dimension && yy >= 0 && yy < dimension && !current[yy * dimension + xx];
-    });
+  function spawnFood() {
+    let position;
+    do { position = { x: Math.floor(Math.random() * cells), y: Math.floor(Math.random() * cells) }; }
+    while (snake.some((part) => part.x === position.x && part.y === position.y));
+    return position;
   }
-
-  function renderPieces() {
-    const tray = document.getElementById("pieceTray");
-    tray.innerHTML = pieces.map((shape, i) => `<button class="piece-option${i === selected ? " selected" : ""}" data-piece="${i}" aria-label="Select piece ${i + 1}" ${shape ? "" : "disabled"}><span class="piece-shape">${(shape || []).map(([x, y]) => `<i style="left:${x * 15}px;top:${y * 15}px"></i>`).join("")}</span></button>`).join("");
-    tray.querySelectorAll("[data-piece]").forEach((button) => button.addEventListener("click", () => {
-      selected = Number(button.dataset.piece);
-      renderPieces();
-    }));
-  }
-
-  function refillPieces() {
-    pieces = Array.from({ length: 3 }, () => shapes[Math.floor(Math.random() * shapes.length)]);
-    selected = 0;
-    renderPieces();
-  }
-
-  function placeAt(index) {
-    const shape = pieces[selected];
-    if (!shape) return;
-    const x = index % dimension, y = Math.floor(index / dimension);
-    if (!canPlace(shape, x, y)) return;
-    shape.forEach(([dx, dy]) => { board[(y + dy) * dimension + x + dx] = true; });
-    score += shape.length;
-    let rows = [];
-    for (let row = 0; row < dimension; row++) if (board.slice(row * dimension, (row + 1) * dimension).every(Boolean)) rows.push(row);
-    let columns = [];
-    for (let col = 0; col < dimension; col++) if (Array.from({ length: dimension }, (_, row) => board[row * dimension + col]).every(Boolean)) columns.push(col);
-    rows.forEach((row) => { for (let col = 0; col < dimension; col++) board[row * dimension + col] = false; });
-    columns.forEach((col) => { for (let row = 0; row < dimension; row++) board[row * dimension + col] = false; });
-    score += (rows.length + columns.length) * dimension * 2;
-    cells.forEach((cell, i) => cell.classList.toggle("filled", board[i]));
-    document.getElementById("blocksScore").textContent = score;
-    pieces[selected] = null;
-    if (pieces.every((piece) => piece === null)) refillPieces();
-    else {
-      selected = pieces.findIndex((piece) => piece !== null);
-      renderPieces();
-      const anyMove = pieces.some((piece) => piece && board.some((_, cell) => canPlace(piece, cell % dimension, Math.floor(cell / dimension))));
-      if (!anyMove) {
-        stage.querySelector(".blocks-hint").textContent = "No more moves — restart to play again.";
-        pieces = [];
-        renderPieces();
-      }
-    }
-  }
-  cells.forEach((cell) => cell.addEventListener("click", () => placeAt(Number(cell.dataset.cell))));
-  document.getElementById("blocksReset").addEventListener("click", startBlocks);
-  refillPieces();
-}
-
-function startWord() {
-  title.textContent = "Word Surge";
-  const words = ["PLANET", "GARDEN", "POCKET", "BRIGHT", "STREAM", "PUZZLE", "MARKET", "JUNGLE", "SILVER", "ROCKET", "CANDLE", "WINTER"];
-  let score = 0, time = 35, answer = "";
-  stage.innerHTML = `<form class="word-game"><div class="game-meta"><span>Score <b id="wordScore">0</b></span><span>Time <b id="wordTime">35</b></span></div><p>Unscramble the letters</p><div class="scrambled-word" id="scrambledWord"></div><div class="word-entry"><input id="wordInput" type="text" autocomplete="off" placeholder="Your guess" maxlength="8" aria-label="Enter unscrambled word"><button class="play-button" type="submit">Guess <b>↗</b></button></div><div class="word-feedback" id="wordFeedback" aria-live="polite"></div></form>`;
-  const input = document.getElementById("wordInput");
-  function nextWord() {
-    answer = words[Math.floor(Math.random() * words.length)];
-    let mixed = answer;
-    while (mixed === answer) mixed = answer.split("").sort(() => Math.random() - .5).join("");
-    document.getElementById("scrambledWord").textContent = mixed.split("").join(" ");
-    input.value = "";
-    input.focus();
-  }
-  stage.querySelector("form").addEventListener("submit", (event) => {
-    event.preventDefault();
-    if (input.value.trim().toUpperCase() === answer) {
-      score += answer.length * 10;
-      document.getElementById("wordScore").textContent = score;
-      document.getElementById("wordFeedback").textContent = "Nice! Next word…";
-      nextWord();
-    } else {
-      document.getElementById("wordFeedback").textContent = "Not quite — try again.";
-    }
-  });
-  nextWord();
-  const timer = setInterval(() => {
-    time -= 1;
-    document.getElementById("wordTime").textContent = time;
-    if (time === 0) {
-      clearInterval(timer);
-      stage.querySelector(".word-game").innerHTML = `<p class="eyebrow">Final score</p><div class="game-result">${score}</div><button class="play-button restart-game" type="button">Play again <b>↻</b></button>`;
-      stage.querySelector(".restart-game").addEventListener("click", startWord);
-    }
-  }, 1000);
-  gameCleanup = () => clearInterval(timer);
-}
-
-function startOrbit() {
-  title.textContent = "Orbit Dash";
-  stage.innerHTML = `<div class="orbit-game"><div class="game-meta"><span>Score <b id="orbitScore">0</b></span><span>Time <b id="orbitTime">30</b></span></div><canvas id="orbitCanvas" width="360" height="360" aria-label="Orbit Dash game"></canvas><div class="orbit-controls"><button data-lane="-1" aria-label="Move left">←</button><button data-lane="1" aria-label="Move right">→</button></div><p>Move between lanes and dodge the sparks.</p></div>`;
-  const canvas = document.getElementById("orbitCanvas"), ctx = canvas.getContext("2d");
-  let lane = 1, score = 0, time = 30, obstacles = [], ended = false;
   function draw() {
-    ctx.fillStyle = "#090c10";
-    ctx.fillRect(0, 0, canvas.width, canvas.height);
-    [60, 180, 300].forEach((x) => {
-      ctx.strokeStyle = "rgba(102,242,255,.13)";
-      ctx.beginPath(); ctx.arc(x, 310, 20, Math.PI, 0); ctx.stroke();
-    });
-    obstacles.forEach((obstacle) => {
-      ctx.fillStyle = "#ff5dca"; ctx.shadowColor = "#ff5dca"; ctx.shadowBlur = 12;
-      ctx.fillRect([60, 180, 300][obstacle.lane] - 9, obstacle.y, 18, 18);
-    });
-    ctx.fillStyle = "#66f2ff"; ctx.shadowColor = "#66f2ff"; ctx.shadowBlur = 18;
-    ctx.beginPath(); ctx.arc([60, 180, 300][lane], 310, 12, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = "#090c10"; ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.fillStyle = "#ff5dca"; ctx.shadowColor = "#ff5dca"; ctx.shadowBlur = 12;
+    ctx.fillRect(food.x * cell + 4, food.y * cell + 4, cell - 8, cell - 8);
     ctx.shadowBlur = 0;
+    snake.forEach((part, index) => {
+      ctx.fillStyle = index === 0 ? "#66f2ff" : "#8affc1";
+      ctx.fillRect(part.x * cell + 2, part.y * cell + 2, cell - 4, cell - 4);
+    });
+    if (ended) {
+      ctx.fillStyle = "rgba(8,10,15,.72)"; ctx.fillRect(0, 0, 360, 360);
+      ctx.fillStyle = "#fff"; ctx.font = "700 24px sans-serif"; ctx.textAlign = "center";
+      ctx.fillText("Game over", 180, 180);
+    }
   }
-  function move(amount) { lane = Math.max(0, Math.min(2, lane + amount)); }
+  function turn(name) {
+    const directions = { up: { x: 0, y: -1 }, down: { x: 0, y: 1 }, left: { x: -1, y: 0 }, right: { x: 1, y: 0 } };
+    const candidate = directions[name];
+    if (candidate && candidate.x !== -direction.x && candidate.y !== -direction.y) nextDirection = candidate;
+  }
   function onKey(event) {
-    if (event.key === "ArrowLeft" || event.key.toLowerCase() === "a") move(-1);
-    if (event.key === "ArrowRight" || event.key.toLowerCase() === "d") move(1);
+    const map = { ArrowUp: "up", ArrowDown: "down", ArrowLeft: "left", ArrowRight: "right" };
+    if (map[event.key]) { event.preventDefault(); turn(map[event.key]); }
+  }
+  function step() {
+    if (ended) return;
+    direction = nextDirection;
+    const head = { x: snake[0].x + direction.x, y: snake[0].y + direction.y };
+    const eating = head.x === food.x && head.y === food.y;
+    if (head.x < 0 || head.x >= cells || head.y < 0 || head.y >= cells ||
+      snake.slice(0, eating ? undefined : -1).some((part) => part.x === head.x && part.y === head.y)) {
+      ended = true; draw(); return;
+    }
+    snake.unshift(head);
+    if (eating) {
+      score += 1; document.getElementById("snakeScore").textContent = score; food = spawnFood();
+    } else snake.pop();
+    draw();
   }
   document.addEventListener("keydown", onKey);
-  stage.querySelectorAll("[data-lane]").forEach((button) => button.addEventListener("click", () => move(Number(button.dataset.lane))));
-  const spawnTimer = setInterval(() => {
-    if (!ended) obstacles.push({ lane: Math.floor(Math.random() * 3), y: -20 });
-  }, 680);
-  const gameTimer = setInterval(() => {
+  stage.querySelectorAll("[data-dir]").forEach((button) => button.addEventListener("click", () => turn(button.dataset.dir)));
+  stage.querySelector("[data-restart]").addEventListener("click", () => restartGame(startSnake));
+  draw();
+  const timer = setInterval(step, 115);
+  gameCleanup = () => { clearInterval(timer); document.removeEventListener("keydown", onKey); };
+}
+
+function start2048() {
+  title.textContent = "2048";
+  let board, score, ended;
+  const bestKey = "lukhas2048Best";
+  const best = Number(localStorage.getItem(bestKey) || 0);
+  stage.innerHTML = `<div class="classic-game"><div class="game-meta"><span>Score <b id="score2048">0</b></span><span>Best <b id="best2048">${best}</b></span></div><div class="game-actions"><button class="text-button" data-new>New game</button></div><div class="tile-board" id="tileBoard"></div><p class="game-hint">Use arrow keys or swipe to move the tiles.</p></div>`;
+  const boardElement = document.getElementById("tileBoard");
+  function spawn() {
+    const empty = board.map((value, index) => value ? -1 : index).filter((index) => index >= 0);
+    if (empty.length) board[empty[Math.floor(Math.random() * empty.length)]] = Math.random() < .9 ? 2 : 4;
+  }
+  function render() {
+    boardElement.innerHTML = board.map((value, index) => `<button data-value="${value || ""}" aria-label="Cell ${index + 1}${value ? `, ${value}` : ""}">${value || ""}</button>`).join("");
+    document.getElementById("score2048").textContent = score;
+    document.getElementById("best2048").textContent = Math.max(best, score);
+  }
+  function reset() { board = Array(16).fill(0); score = 0; ended = false; spawn(); spawn(); render(); }
+  function move(direction) {
     if (ended) return;
-    if (obstacles.some((obstacle) => obstacle.lane === lane && obstacle.y > 285 && obstacle.y < 330)) {
+    const before = board.join(",");
+    for (let line = 0; line < 4; line++) {
+      const indices = Array.from({ length: 4 }, (_, i) => {
+        if (direction === "left") return line * 4 + i;
+        if (direction === "right") return line * 4 + (3 - i);
+        if (direction === "up") return i * 4 + line;
+        return (3 - i) * 4 + line;
+      });
+      const values = indices.map((index) => board[index]).filter(Boolean);
+      const merged = [];
+      for (let i = 0; i < values.length; i++) {
+        if (values[i] === values[i + 1]) {
+          merged.push(values[i] * 2); score += values[i] * 2; i++;
+        } else merged.push(values[i]);
+      }
+      indices.forEach((index, i) => { board[index] = merged[i] || 0; });
+    }
+    if (before === board.join(",")) return;
+    spawn();
+    const currentBest = Number(localStorage.getItem(bestKey) || 0);
+    if (score > currentBest) localStorage.setItem(bestKey, String(score));
+    render();
+    const canMove = board.includes(0) || board.some((value, index) =>
+      (index % 4 < 3 && value === board[index + 1]) || (index < 12 && value === board[index + 4]));
+    if (!canMove) {
       ended = true;
-      stage.querySelector(".orbit-game").innerHTML = `<p class="eyebrow">Run over</p><div class="game-result">${score}</div><button class="play-button restart-game" type="button">Play again <b>↻</b></button>`;
-      stage.querySelector(".restart-game").addEventListener("click", () => { gameCleanup(); startOrbit(); });
-    } else {
-      time -= 1;
-      document.getElementById("orbitTime").textContent = time;
-      if (time === 0) {
-        ended = true;
-        stage.querySelector(".orbit-game").innerHTML = `<p class="eyebrow">Time's up</p><div class="game-result">${score}</div><button class="play-button restart-game" type="button">Play again <b>↻</b></button>`;
-        stage.querySelector(".restart-game").addEventListener("click", () => { gameCleanup(); startOrbit(); });
+      stage.querySelector(".game-hint").textContent = "No moves left — start a new game.";
+    }
+  }
+  function onKey(event) {
+    const directions = { ArrowLeft: "left", ArrowRight: "right", ArrowUp: "up", ArrowDown: "down" };
+    if (directions[event.key]) { event.preventDefault(); move(directions[event.key]); }
+  }
+  let startX = 0, startY = 0;
+  boardElement.addEventListener("pointerdown", (event) => { startX = event.clientX; startY = event.clientY; });
+  boardElement.addEventListener("pointerup", (event) => {
+    const dx = event.clientX - startX, dy = event.clientY - startY;
+    if (Math.max(Math.abs(dx), Math.abs(dy)) < 25) return;
+    move(Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? "right" : "left") : (dy > 0 ? "down" : "up"));
+  });
+  document.addEventListener("keydown", onKey);
+  stage.querySelector("[data-new]").addEventListener("click", reset);
+  reset();
+  gameCleanup = () => document.removeEventListener("keydown", onKey);
+}
+
+function startMines() {
+  title.textContent = "Minesweeper";
+  const width = 9, height = 9, mineCount = 10;
+  let mines, revealed, flags, started = false, ended = false, flagMode = false;
+  stage.innerHTML = `<div class="mines-game"><div class="game-meta"><span>Mines <b id="mineCount">${mineCount}</b></span><button class="text-button" data-new>New game</button></div><div class="game-actions"><button class="text-button" id="flagMode">Flag mode: off</button></div><div class="mine-board" id="mineBoard"></div><p class="game-message" id="mineMessage">Tap a tile to begin. First tap is safe.</p></div>`;
+  const boardElement = document.getElementById("mineBoard");
+  function reset() {
+    mines = Array(width * height).fill(false);
+    revealed = Array(width * height).fill(false);
+    flags = Array(width * height).fill(false);
+    started = false; ended = false; flagMode = false;
+    document.getElementById("flagMode").textContent = "Flag mode: off";
+    document.getElementById("mineCount").textContent = mineCount;
+    document.getElementById("mineMessage").textContent = "Tap a tile to begin. First tap is safe.";
+    render();
+  }
+  function neighbors(index) {
+    const x = index % width, y = Math.floor(index / width), found = [];
+    for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {
+      const xx = x + dx, yy = y + dy;
+      if ((dx || dy) && xx >= 0 && xx < width && yy >= 0 && yy < height) found.push(yy * width + xx);
+    }
+    return found;
+  }
+  function plantMines(safeIndex) {
+    const excluded = new Set([safeIndex, ...neighbors(safeIndex)]);
+    let planted = 0;
+    while (planted < mineCount) {
+      const index = Math.floor(Math.random() * mines.length);
+      if (!mines[index] && !excluded.has(index)) { mines[index] = true; planted++; }
+    }
+    started = true;
+  }
+  function reveal(index) {
+    if (ended || flags[index] || revealed[index]) return;
+    if (!started) plantMines(index);
+    if (mines[index]) {
+      ended = true;
+      revealed[index] = true;
+      document.getElementById("mineMessage").textContent = "Boom! Start a new board to try again.";
+      render();
+      return;
+    }
+    const queue = [index];
+    while (queue.length) {
+      const current = queue.pop();
+      if (revealed[current] || flags[current] || mines[current]) continue;
+      revealed[current] = true;
+      if (neighbors(current).filter((neighbor) => mines[neighbor]).length === 0) {
+        neighbors(current).forEach((neighbor) => { if (!revealed[neighbor]) queue.push(neighbor); });
       }
     }
-  }, 1000);
-  const animation = setInterval(() => {
-    if (!ended) {
-      obstacles.forEach((obstacle) => { obstacle.y += 4; });
-      obstacles = obstacles.filter((obstacle) => obstacle.y < 360);
-      score += 1;
-      document.getElementById("orbitScore").textContent = score;
-      if (obstacles.some((obstacle) => obstacle.lane === lane && obstacle.y > 285 && obstacle.y < 330)) {
-        ended = true;
-        stage.querySelector(".orbit-game").innerHTML = `<p class="eyebrow">Run over</p><div class="game-result">${score}</div><button class="play-button restart-game" type="button">Play again <b>↻</b></button>`;
-        stage.querySelector(".restart-game").addEventListener("click", () => { gameCleanup(); startOrbit(); });
-      }
-      draw();
+    const safeCells = mines.filter((mine) => !mine).length;
+    if (revealed.filter(Boolean).length === safeCells) {
+      ended = true;
+      document.getElementById("mineMessage").textContent = "Board cleared — you win!";
     }
-  }, 50);
-  gameCleanup = () => {
-    clearInterval(spawnTimer);
-    clearInterval(gameTimer);
-    clearInterval(animation);
-    document.removeEventListener("keydown", onKey);
-  };
+    render();
+  }
+  function toggleFlag(index) {
+    if (ended || revealed[index]) return;
+    flags[index] = !flags[index];
+    document.getElementById("mineCount").textContent = mineCount - flags.filter(Boolean).length;
+    render();
+  }
+  function render() {
+    boardElement.innerHTML = mines.map((mine, index) => {
+      const adjacent = revealed[index] ? neighbors(index).filter((neighbor) => mines[neighbor]).length : "";
+      const classes = [revealed[index] ? "revealed" : "", flags[index] ? "flagged" : "", ended && mine ? "mine-hit" : ""].filter(Boolean).join(" ");
+      const text = flags[index] && !revealed[index] ? "⚑" : revealed[index] && mine ? "✹" : adjacent || "";
+      return `<button class="${classes}" data-mine-cell="${index}" aria-label="Cell ${index + 1}${flags[index] ? ", flagged" : ""}${revealed[index] && adjacent ? `, ${adjacent} nearby mines` : ""}">${text}</button>`;
+    }).join("");
+    boardElement.querySelectorAll("[data-mine-cell]").forEach((button) => {
+      const index = Number(button.dataset.mineCell);
+      button.addEventListener("click", () => flagMode ? toggleFlag(index) : reveal(index));
+      button.addEventListener("contextmenu", (event) => { event.preventDefault(); toggleFlag(index); });
+    });
+  }
+  stage.querySelector("[data-new]").addEventListener("click", reset);
+  document.getElementById("flagMode").addEventListener("click", (event) => {
+    flagMode = !flagMode;
+    event.currentTarget.textContent = `Flag mode: ${flagMode ? "on" : "off"}`;
+  });
+  reset();
+}
+
+function startPong() {
+  title.textContent = "Pong";
+  stage.innerHTML = `<div class="pong-game"><div class="game-meta"><span>You <b id="pongPlayer">0</b></span><span>CPU <b id="pongCpu">0</b></span></div><canvas id="pongCanvas" width="480" height="300" aria-label="Pong court"></canvas><div class="game-controls"><button data-paddle="-1" aria-label="Move paddle up">↑</button><button data-paddle="1" aria-label="Move paddle down">↓</button></div><p class="game-hint">Move with ↑ and ↓, or use the buttons. First to 5 wins.</p><button class="text-button" data-new>New match</button></div>`;
+  const canvas = document.getElementById("pongCanvas"), ctx = canvas.getContext("2d");
+  let playerY = 120, cpuY = 120, ballX = 240, ballY = 150, vx = 3.2, vy = 2.2;
+  let playerScore = 0, cpuScore = 0, finished = false, frame;
+  const paddleHeight = 60;
+  function resetBall(direction) {
+    ballX = 240; ballY = 150; vx = 3.2 * direction; vy = (Math.random() * 3) - 1.5;
+  }
+  function draw() {
+    ctx.fillStyle = "#090c10"; ctx.fillRect(0, 0, 480, 300);
+    ctx.strokeStyle = "rgba(102,242,255,.25)"; ctx.setLineDash([7, 8]);
+    ctx.beginPath(); ctx.moveTo(240, 0); ctx.lineTo(240, 300); ctx.stroke(); ctx.setLineDash([]);
+    ctx.fillStyle = "#66f2ff"; ctx.fillRect(16, playerY, 9, paddleHeight);
+    ctx.fillStyle = "#9e7cff"; ctx.fillRect(455, cpuY, 9, paddleHeight);
+    ctx.fillStyle = "#fff"; ctx.shadowColor = "#66f2ff"; ctx.shadowBlur = 12;
+    ctx.beginPath(); ctx.arc(ballX, ballY, 7, 0, Math.PI * 2); ctx.fill(); ctx.shadowBlur = 0;
+    if (finished) {
+      ctx.fillStyle = "rgba(8,10,15,.72)"; ctx.fillRect(0, 0, 480, 300);
+      ctx.fillStyle = "#fff"; ctx.font = "700 24px sans-serif"; ctx.textAlign = "center";
+      ctx.fillText(playerScore > cpuScore ? "You win!" : "CPU wins!", 240, 150);
+    }
+  }
+  function onKey(event) {
+    if (event.key === "ArrowUp") { event.preventDefault(); playerY = Math.max(0, playerY - 18); }
+    if (event.key === "ArrowDown") { event.preventDefault(); playerY = Math.min(300 - paddleHeight, playerY + 18); }
+  }
+  function animate() {
+    if (!finished) {
+      ballX += vx; ballY += vy;
+      if (ballY < 7 || ballY > 293) vy *= -1;
+      cpuY += Math.sign(ballY - (cpuY + paddleHeight / 2)) * 2;
+      cpuY = Math.max(0, Math.min(300 - paddleHeight, cpuY));
+      if (vx < 0 && ballX < 32 && ballY >= playerY && ballY <= playerY + paddleHeight) { vx = Math.abs(vx) * 1.04; vy += (ballY - playerY - paddleHeight / 2) * .06; }
+      if (vx > 0 && ballX > 448 && ballY >= cpuY && ballY <= cpuY + paddleHeight) { vx = -Math.abs(vx) * 1.02; vy += (ballY - cpuY - paddleHeight / 2) * .05; }
+      if (ballX < 0) { cpuScore++; resetBall(1); }
+      if (ballX > 480) { playerScore++; resetBall(-1); }
+      document.getElementById("pongPlayer").textContent = playerScore;
+      document.getElementById("pongCpu").textContent = cpuScore;
+      if (playerScore >= 5 || cpuScore >= 5) finished = true;
+    }
+    draw();
+    if (!finished) frame = requestAnimationFrame(animate);
+  }
+  document.addEventListener("keydown", onKey);
+  stage.querySelectorAll("[data-paddle]").forEach((button) => button.addEventListener("click", () => {
+    playerY = Math.max(0, Math.min(300 - paddleHeight, playerY + Number(button.dataset.paddle) * 24));
+  }));
+  stage.querySelector("[data-new]").addEventListener("click", () => restartGame(startPong));
+  animate();
+  gameCleanup = () => { cancelAnimationFrame(frame); document.removeEventListener("keydown", onKey); };
 }
