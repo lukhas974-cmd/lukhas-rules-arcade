@@ -106,7 +106,7 @@ document.addEventListener("keydown", (event) => {
 });
 
 let catalogPage = 1;
-const catalogPageSize = 100;
+const catalogPageSize = 1023;
 
 function filterGames(resetPage = true) {
   if (resetPage) catalogPage = 1;
