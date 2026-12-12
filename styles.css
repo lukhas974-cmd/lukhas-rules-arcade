@@ -197,24 +197,54 @@ main { max-width: 1180px; margin: 0 auto; padding: 32px 24px 70px; }
 .card-info h3 { font-size: 14px; margin: 0 0 3px; }
 .card-info p { color: #777f8e; font-size: 11px; margin: 0; }
 .badge { font-size: 9px; font-weight: 800; text-transform: uppercase; letter-spacing: .7px; border-radius: 20px; padding: 5px 8px; }
-.badge.math { color: var(--cyan); background: rgba(102,242,255,.09); }
 .badge.puzzle { color: var(--purple); background: rgba(158,124,255,.1); }
 .badge.arcade { color: var(--pink); background: rgba(255,93,202,.1); }
-.preview-math { background: radial-gradient(circle at 70% 70%, #24345a, transparent 40%), linear-gradient(145deg, #151b2a, #10131a); }
-.preview-grid { position: absolute; inset: 0; background-image: linear-gradient(rgba(102,242,255,.06) 1px, transparent 1px), linear-gradient(90deg, rgba(102,242,255,.06) 1px, transparent 1px); background-size: 24px 24px; transform: perspective(260px) rotateX(30deg) scale(1.4); }
-.equation { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; gap: 10px; font: 700 25px "Space Grotesk"; }
-.equation span { color: #dce1ea; }.equation b { color: #697286; }.equation strong { color: #11161b; background: var(--cyan); width: 55px; height: 55px; display: grid; place-items: center; border-radius: 12px; box-shadow: 0 0 30px rgba(102,242,255,.22); }
-.preview-memory { background: radial-gradient(circle at 50% 50%, #332654, #161421 70%); }
-.memory-icons { position: absolute; inset: 26px 28px; display: grid; grid-template-columns: repeat(2,1fr); gap: 8px; transform: rotate(-3deg); }
-.memory-icons span { display: grid; place-items: center; border: 1px solid rgba(255,255,255,.09); border-radius: 8px; background: #242136; color: var(--purple); font-size: 20px; }
-.preview-snake { background: radial-gradient(circle at 55% 50%, #17302a, #101a19 70%); }
-.snake-path { position: absolute; width: 150px; height: 100px; left: 48%; top: 48%; transform: translate(-50%,-50%) rotate(-8deg); }
-.snake-path i { position: absolute; width: 28px; height: 28px; border-radius: 7px; background: #8affc1; box-shadow: 0 0 16px rgba(138,255,193,.3); }
-.snake-path i:nth-child(1){left:0;top:72px}.snake-path i:nth-child(2){left:30px;top:72px}.snake-path i:nth-child(3){left:60px;top:72px}.snake-path i:nth-child(4){left:60px;top:42px}.snake-path i:nth-child(5){left:60px;top:12px}
-.snake-path b { position:absolute; width:9px;height:9px;border-radius:50%;right:15px;top:43px;background:var(--pink);box-shadow:0 0 12px var(--pink); }
-.preview-tictactoe { background: radial-gradient(circle at 50% 50%, #38233f, #17131f 70%); }
-.ttt { position:absolute; width:138px;height:138px;left:50%;top:50%;transform:translate(-50%,-50%);display:grid;grid-template-columns:repeat(3,1fr); }
-.ttt span { display:grid;place-items:center;border-right:1px solid rgba(255,255,255,.12);border-bottom:1px solid rgba(255,255,255,.12);font:700 22px "Space Grotesk";color:var(--pink)}.ttt span:nth-child(3n){border-right:0}.ttt span:nth-child(n+7){border-bottom:0}.ttt span:nth-child(5){color:var(--cyan)}
+.badge.word { color: var(--lime); background: rgba(167,255,131,.09); }
+.preview-pulse { background: radial-gradient(circle at 50% 50%, #1c3440, #10131a 70%); }
+.pulse-dots { position:absolute;inset:30px;display:grid;grid-template-columns:repeat(3,1fr);gap:10px }
+.pulse-dots i { border-radius:9px;background:#1d2732;border:1px solid #303a47 }
+.pulse-dots i.lit { background:var(--cyan);box-shadow:0 0 28px rgba(102,242,255,.65);border-color:var(--cyan) }
+.preview-blocks { background:radial-gradient(circle at 50% 50%,#332654,#15131f 70%) }
+.block-art { position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);display:grid;grid-template-columns:repeat(3,30px);gap:5px }
+.block-art i { width:30px;height:30px;border-radius:6px;background:#9e7cff;box-shadow:0 0 14px rgba(158,124,255,.2) }
+.block-art i:nth-child(2n){background:#66f2ff}.block-art i:nth-child(3n){opacity:.25}
+.preview-word { background:radial-gradient(circle at 50% 50%,#2d2830,#15131c 72%) }
+.word-art { position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:7px;transform:rotate(-5deg) }
+.word-art span { display:grid;place-items:center;width:45px;height:52px;border-radius:8px;background:#222633;border:1px solid #424354;color:var(--lime);font:700 24px "Space Grotesk";box-shadow:0 10px 24px #08090d }
+.word-art span:nth-child(even){transform:translateY(-8px);color:var(--cyan)}
+.preview-orbit { background:radial-gradient(circle at 50% 68%,#233447,#10131a 72%) }
+.orbit-art { position:absolute;inset:0 }
+.orbit-art i { position:absolute;bottom:30px;width:80px;height:50px;border:1px solid rgba(102,242,255,.35);border-bottom:0;border-radius:80px 80px 0 0 }
+.orbit-art i:nth-child(1){left:calc(50% - 40px)}.orbit-art i:nth-child(2){left:calc(50% - 80px);width:160px;height:70px;border-color:rgba(158,124,255,.3)}.orbit-art i:nth-child(3){left:calc(50% - 120px);width:240px;height:90px;border-color:rgba(255,93,202,.2)}
+.orbit-art b { position:absolute;left:calc(50% - 9px);bottom:72px;color:var(--cyan);font-size:20px;text-shadow:0 0 16px var(--cyan) }
+
+.pulse-game,.word-game,.orbit-game { width:min(100%,400px);text-align:center }
+.pulse-game>p,.word-game>p,.orbit-game>p { color:#8c94a3;font-size:13px;margin:10px 0 18px }
+.pulse-board { display:grid;grid-template-columns:repeat(3,1fr);gap:10px;width:min(100%,330px);margin:auto }
+.pulse-board button { aspect-ratio:1;border:1px solid #303744;border-radius:12px;background:#171c26;transition:background .12s,box-shadow .12s;touch-action:manipulation }
+.pulse-board button.target { border-color:var(--cyan);background:rgba(102,242,255,.78);box-shadow:0 0 24px rgba(102,242,255,.45) }
+.game-result { color:var(--cyan);font:700 66px "Space Grotesk";margin:20px 0 }
+.restart-game { margin:0 auto;align-items:center }
+.blocks-game { width:min(100%,380px) }
+.blocks-board { display:grid;grid-template-columns:repeat(8,1fr);gap:4px;width:min(100%,340px);aspect-ratio:1;margin:0 auto }
+.blocks-board button { min-width:0;border:1px solid #272d38;border-radius:4px;background:#171b24;padding:0;touch-action:manipulation }
+.blocks-board button.filled { background:linear-gradient(145deg,#66f2ff,#7c81ff);border-color:transparent;box-shadow:0 0 8px rgba(102,242,255,.25) }
+.blocks-hint { color:#858d9d;text-align:center;font-size:11px;min-height:16px }
+.piece-tray { display:flex;justify-content:center;gap:12px }
+.piece-option { width:88px;height:72px;border:1px solid #303644;border-radius:9px;background:#171b24;position:relative }
+.piece-option.selected { border-color:var(--cyan);box-shadow:0 0 16px rgba(102,242,255,.15) }
+.piece-option:disabled { opacity:.28 }
+.piece-shape { position:relative;display:block;width:45px;height:30px;margin:auto }
+.piece-shape i { position:absolute;width:13px;height:13px;border-radius:3px;background:var(--purple);transform:translate(-50%,-50%) }
+.word-game { text-align:center }
+.scrambled-word { font:700 clamp(25px,7vw,38px) "Space Grotesk";letter-spacing:5px;color:var(--cyan);margin:22px 0 }
+.word-entry { display:flex;gap:8px }
+.word-entry input { flex:1;min-width:0;height:48px;border:1px solid #303644;border-radius:8px;background:#171b24;color:white;padding:0 12px;text-transform:uppercase;outline:none }
+.word-entry .play-button { flex:none;height:48px }
+.word-feedback { min-height:22px;color:var(--lime);font-size:12px;margin-top:12px }
+.orbit-game canvas { display:block;width:360px;max-width:100%;height:auto;margin:auto;border:1px solid #303644;border-radius:10px;background:#090c10 }
+.orbit-controls { display:flex;justify-content:center;gap:12px;margin-top:10px }
+.orbit-controls button { width:70px;height:42px;border:1px solid #303644;border-radius:8px;background:#171b24;color:var(--cyan);font-size:22px;touch-action:manipulation }
 
 .leaderboard { margin-top: 52px; border-top: 1px solid #20242d; padding-top: 32px; }
 .leader-list { margin-top: 16px; display: grid; grid-template-columns: repeat(3,1fr); gap: 12px; }

@@ -36,9 +36,9 @@
     <section class="hero">
       <div class="hero-copy">
         <p class="eyebrow"><span></span> Featured game</p>
-        <h1>Math <em>Blitz</em></h1>
-        <p>Race the clock, solve quick equations, and chase a new high score.</p>
-        <button class="play-button" data-game="math">
+        <h1>Pulse <em>Tap</em></h1>
+        <p>Catch the glowing tiles, build a streak, and beat your best score.</p>
+        <button class="play-button" data-game="pulse">
           <span>Play now</span>
           <b>▶</b>
         </button>
@@ -46,10 +46,10 @@
       <div class="hero-art" aria-hidden="true">
         <div class="orbit orbit-one"></div>
         <div class="orbit orbit-two"></div>
-        <div class="math-card card-a">7 <b>×</b> 8</div>
-        <div class="math-card card-b">42 <b>÷</b> 6</div>
-        <div class="math-card card-c">12 <b>+</b> 9</div>
-        <div class="core">=</div>
+        <div class="math-card card-a">TAP <b>●</b></div>
+        <div class="math-card card-b">＋ <b>STREAK</b></div>
+        <div class="math-card card-c">GO <b>↗</b></div>
+        <div class="core">✦</div>
       </div>
     </section>
 
@@ -57,48 +57,47 @@
       <div class="section-heading">
         <div>
           <p class="eyebrow"><span></span> Start playing</p>
-          <h2>Popular games</h2>
+          <h2>Fresh games</h2>
         </div>
         <div class="filters" id="categories" role="tablist" aria-label="Game categories">
           <button class="filter active" data-filter="all">All</button>
-          <button class="filter" data-filter="math">Math</button>
           <button class="filter" data-filter="puzzle">Puzzle</button>
+          <button class="filter" data-filter="word">Word</button>
           <button class="filter" data-filter="arcade">Arcade</button>
         </div>
       </div>
 
       <div class="game-grid" id="gameGrid">
-        <article class="game-card" data-category="math" data-name="math blitz">
-          <div class="card-preview preview-math">
-            <div class="preview-grid"></div>
-            <div class="equation"><span>8 × 7</span><b>=</b><strong>56</strong></div>
-            <button class="card-play" data-game="math" aria-label="Play Math Blitz">▶</button>
+        <article class="game-card" data-category="arcade" data-name="pulse tap reflex">
+          <div class="card-preview preview-pulse">
+            <div class="pulse-dots"><i></i><i></i><i class="lit"></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+            <button class="card-play" data-game="pulse" aria-label="Play Pulse Tap">▶</button>
           </div>
-          <div class="card-info"><div><h3>Math Blitz</h3><p>Quick-fire math</p></div><span class="badge math">Math</span></div>
+          <div class="card-info"><div><h3>Pulse Tap</h3><p>Reflex challenge</p></div><span class="badge arcade">Arcade</span></div>
         </article>
 
-        <article class="game-card" data-category="puzzle" data-name="memory match">
-          <div class="card-preview preview-memory">
-            <div class="memory-icons"><span>◆</span><span>●</span><span>▲</span><span>◆</span></div>
-            <button class="card-play" data-game="memory" aria-label="Play Memory Match">▶</button>
+        <article class="game-card" data-category="puzzle" data-name="block drop blocks puzzle">
+          <div class="card-preview preview-blocks">
+            <div class="block-art"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+            <button class="card-play" data-game="blocks" aria-label="Play Block Drop">▶</button>
           </div>
-          <div class="card-info"><div><h3>Memory Match</h3><p>Find every pair</p></div><span class="badge puzzle">Puzzle</span></div>
+          <div class="card-info"><div><h3>Block Drop</h3><p>Clear rows & columns</p></div><span class="badge puzzle">Puzzle</span></div>
         </article>
 
-        <article class="game-card" data-category="arcade" data-name="neon snake">
-          <div class="card-preview preview-snake">
-            <div class="snake-path"><i></i><i></i><i></i><i></i><i></i><b></b></div>
-            <button class="card-play" data-game="snake" aria-label="Play Neon Snake">▶</button>
+        <article class="game-card" data-category="word" data-name="word surge word puzzle">
+          <div class="card-preview preview-word">
+            <div class="word-art"><span>W</span><span>O</span><span>R</span><span>D</span></div>
+            <button class="card-play" data-game="word" aria-label="Play Word Surge">▶</button>
           </div>
-          <div class="card-info"><div><h3>Neon Snake</h3><p>Classic arcade</p></div><span class="badge arcade">Arcade</span></div>
+          <div class="card-info"><div><h3>Word Surge</h3><p>Unscramble the word</p></div><span class="badge word">Word</span></div>
         </article>
 
-        <article class="game-card" data-category="puzzle" data-name="tic tac toe">
-          <div class="card-preview preview-tictactoe">
-            <div class="ttt"><span>×</span><span></span><span>○</span><span></span><span>×</span><span></span><span>○</span><span></span><span>×</span></div>
-            <button class="card-play" data-game="tictactoe" aria-label="Play Tic Tac Toe">▶</button>
+        <article class="game-card" data-category="arcade" data-name="orbit dash dodge">
+          <div class="card-preview preview-orbit">
+            <div class="orbit-art"><i></i><i></i><i></i><b>◆</b></div>
+            <button class="card-play" data-game="orbit" aria-label="Play Orbit Dash">▶</button>
           </div>
-          <div class="card-info"><div><h3>Tic Tac Toe</h3><p>Outsmart the bot</p></div><span class="badge puzzle">Puzzle</span></div>
+          <div class="card-info"><div><h3>Orbit Dash</h3><p>Dodge the incoming</p></div><span class="badge arcade">Arcade</span></div>
         </article>
       </div>
     </section>

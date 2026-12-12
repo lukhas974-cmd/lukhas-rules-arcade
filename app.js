@@ -150,121 +150,228 @@ document.getElementById("openLauncher").addEventListener("click", () => {
   window.open(launcherUrl(), "_blank", "noopener,noreferrer");
 });
 
+let gameCleanup = () => {};
+
 function openGame(game) {
+  gameCleanup();
   modal.classList.add("open");
-  if (game === "math") startMath();
-  if (game === "memory") startMemory();
-  if (game === "snake") startSnake();
-  if (game === "tictactoe") startTicTacToe();
+  if (game === "pulse") startPulse();
+  if (game === "blocks") startBlocks();
+  if (game === "word") startWord();
+  if (game === "orbit") startOrbit();
 }
+
 function closeGame() {
+  gameCleanup();
+  gameCleanup = () => {};
   modal.classList.remove("open");
   stage.innerHTML = "";
-  if (window.snakeLoop) clearInterval(window.snakeLoop);
-  window.snakeLoop = null;
+  document.onkeydown = null;
 }
 
-function startMath() {
-  title.textContent = "Math Blitz";
-  let score = 0, time = 30, correctAnswer = 0;
-  stage.innerHTML = `<div class="math-game"><div class="game-meta"><span>Score <b id="mathScore">0</b></span><span>Time <b id="mathTime">30</b></span></div><div class="math-question" id="mathQuestion"></div><div class="answers" id="mathAnswers"></div></div>`;
-  function nextQuestion() {
-    const a = Math.floor(Math.random()*12)+2, b = Math.floor(Math.random()*12)+2, op = Math.random()>.5 ? "+" : "×";
-    correctAnswer = op === "+" ? a+b : a*b;
-    document.getElementById("mathQuestion").textContent = `${a} ${op} ${b}`;
-    const answers = new Set([correctAnswer]);
-    while (answers.size < 4) answers.add(correctAnswer + Math.floor(Math.random()*15)-7);
-    document.getElementById("mathAnswers").innerHTML = [...answers].sort(()=>Math.random()-.5).map(n=>`<button>${n}</button>`).join("");
-    document.querySelectorAll(".answers button").forEach(button => button.onclick = () => {
-      if (Number(button.textContent) === correctAnswer) score += 10;
-      document.getElementById("mathScore").textContent = score;
-      nextQuestion();
-    });
+function startPulse() {
+  title.textContent = "Pulse Tap";
+  let score = 0, time = 20, target = Math.floor(Math.random() * 9);
+  stage.innerHTML = `<div class="pulse-game"><div class="game-meta"><span>Score <b id="pulseScore">0</b></span><span>Time <b id="pulseTime">20</b></span></div><p>Tap the glowing tile!</p><div class="pulse-board">${Array.from({ length: 9 }, (_, i) => `<button aria-label="Tile ${i + 1}" data-tile="${i}"></button>`).join("")}</div></div>`;
+  const tiles = [...stage.querySelectorAll("[data-tile]")];
+  function showTarget() {
+    tiles.forEach((tile, i) => tile.classList.toggle("target", i === target));
   }
-  nextQuestion();
+  tiles.forEach((tile) => tile.addEventListener("click", () => {
+    if (time <= 0) return;
+    if (Number(tile.dataset.tile) === target) {
+      score += 1;
+      document.getElementById("pulseScore").textContent = score;
+      target = Math.floor(Math.random() * 9);
+      showTarget();
+    } else {
+      score = Math.max(0, score - 1);
+      document.getElementById("pulseScore").textContent = score;
+    }
+  }));
+  showTarget();
   const timer = setInterval(() => {
     time -= 1;
-    document.getElementById("mathTime").textContent = time;
-    if (time <= 0) {
+    document.getElementById("pulseTime").textContent = time;
+    if (time === 0) {
       clearInterval(timer);
-      stage.innerHTML = `<div class="math-game"><p class="eyebrow">Final score</p><div class="math-question">${score}</div><button class="play-button" style="margin:auto" onclick="startMath()">Play again</button></div>`;
+      stage.querySelector(".pulse-game").innerHTML = `<p class="eyebrow">Final score</p><div class="game-result">${score}</div><button class="play-button restart-game">Play again <b>↻</b></button>`;
+      stage.querySelector(".restart-game").addEventListener("click", startPulse);
     }
-  },1000);
+  }, 1000);
+  gameCleanup = () => clearInterval(timer);
 }
 
-function startMemory() {
-  title.textContent = "Memory Match";
-  const symbols = ["◆","●","▲","■","★","✚","♠","♥"];
-  const cards = [...symbols,...symbols].sort(()=>Math.random()-.5);
-  let first = null, lock = false, matches = 0;
-  stage.innerHTML = `<div class="memory-game">${cards.map((symbol,index)=>`<button data-index="${index}" data-symbol="${symbol}"></button>`).join("")}</div>`;
-  document.querySelectorAll(".memory-game button").forEach(button => button.onclick = () => {
-    if (lock || button.classList.contains("revealed") || button.classList.contains("matched")) return;
-    button.textContent = button.dataset.symbol;
-    button.classList.add("revealed");
-    if (!first) { first = button; return; }
-    if (first.dataset.symbol === button.dataset.symbol) {
-      first.classList.replace("revealed","matched"); button.classList.replace("revealed","matched");
-      first = null; matches++;
-      if (matches === symbols.length) setTimeout(()=>stage.innerHTML=`<div class="math-game"><p class="eyebrow">Complete</p><div class="math-question">You matched them all!</div><button class="play-button" style="margin:auto" onclick="startMemory()">Play again</button></div>`,350);
+function startBlocks() {
+  title.textContent = "Block Drop";
+  const dimension = 8;
+  const shapes = [
+    [[0, 0]], [[0, 0], [1, 0]], [[0, 0], [0, 1]], [[0, 0], [1, 0], [0, 1]],
+    [[0, 0], [1, 0], [2, 0]], [[0, 0], [0, 1], [1, 1]], [[0, 0], [1, 0], [1, 1], [2, 1]]
+  ];
+  let board = Array.from({ length: dimension * dimension }, () => false);
+  let score = 0, selected = 0, pieces = [];
+  stage.innerHTML = `<div class="blocks-game"><div class="game-meta"><span>Score <b id="blocksScore">0</b></span><button class="text-button" id="blocksReset">Restart</button></div><div class="blocks-board">${board.map((_, i) => `<button data-cell="${i}" aria-label="Cell ${i + 1}"></button>`).join("")}</div><p class="blocks-hint">Choose a piece, then tap a starting cell.</p><div class="piece-tray" id="pieceTray"></div></div>`;
+  const cells = [...stage.querySelectorAll("[data-cell]")];
+
+  function canPlace(shape, x, y, current = board) {
+    return shape.every(([dx, dy]) => {
+      const xx = x + dx, yy = y + dy;
+      return xx >= 0 && xx < dimension && yy >= 0 && yy < dimension && !current[yy * dimension + xx];
+    });
+  }
+
+  function renderPieces() {
+    const tray = document.getElementById("pieceTray");
+    tray.innerHTML = pieces.map((shape, i) => `<button class="piece-option${i === selected ? " selected" : ""}" data-piece="${i}" aria-label="Select piece ${i + 1}" ${shape ? "" : "disabled"}><span class="piece-shape">${(shape || []).map(([x, y]) => `<i style="left:${x * 15}px;top:${y * 15}px"></i>`).join("")}</span></button>`).join("");
+    tray.querySelectorAll("[data-piece]").forEach((button) => button.addEventListener("click", () => {
+      selected = Number(button.dataset.piece);
+      renderPieces();
+    }));
+  }
+
+  function refillPieces() {
+    pieces = Array.from({ length: 3 }, () => shapes[Math.floor(Math.random() * shapes.length)]);
+    selected = 0;
+    renderPieces();
+  }
+
+  function placeAt(index) {
+    const shape = pieces[selected];
+    if (!shape) return;
+    const x = index % dimension, y = Math.floor(index / dimension);
+    if (!canPlace(shape, x, y)) return;
+    shape.forEach(([dx, dy]) => { board[(y + dy) * dimension + x + dx] = true; });
+    score += shape.length;
+    let rows = [];
+    for (let row = 0; row < dimension; row++) if (board.slice(row * dimension, (row + 1) * dimension).every(Boolean)) rows.push(row);
+    let columns = [];
+    for (let col = 0; col < dimension; col++) if (Array.from({ length: dimension }, (_, row) => board[row * dimension + col]).every(Boolean)) columns.push(col);
+    rows.forEach((row) => { for (let col = 0; col < dimension; col++) board[row * dimension + col] = false; });
+    columns.forEach((col) => { for (let row = 0; row < dimension; row++) board[row * dimension + col] = false; });
+    score += (rows.length + columns.length) * dimension * 2;
+    cells.forEach((cell, i) => cell.classList.toggle("filled", board[i]));
+    document.getElementById("blocksScore").textContent = score;
+    pieces[selected] = null;
+    if (pieces.every((piece) => piece === null)) refillPieces();
+    else {
+      selected = pieces.findIndex((piece) => piece !== null);
+      renderPieces();
+      const anyMove = pieces.some((piece) => piece && board.some((_, cell) => canPlace(piece, cell % dimension, Math.floor(cell / dimension))));
+      if (!anyMove) {
+        stage.querySelector(".blocks-hint").textContent = "No more moves — restart to play again.";
+        pieces = [];
+        renderPieces();
+      }
+    }
+  }
+  cells.forEach((cell) => cell.addEventListener("click", () => placeAt(Number(cell.dataset.cell))));
+  document.getElementById("blocksReset").addEventListener("click", startBlocks);
+  refillPieces();
+}
+
+function startWord() {
+  title.textContent = "Word Surge";
+  const words = ["PLANET", "GARDEN", "POCKET", "BRIGHT", "STREAM", "PUZZLE", "MARKET", "JUNGLE", "SILVER", "ROCKET", "CANDLE", "WINTER"];
+  let score = 0, time = 35, answer = "";
+  stage.innerHTML = `<form class="word-game"><div class="game-meta"><span>Score <b id="wordScore">0</b></span><span>Time <b id="wordTime">35</b></span></div><p>Unscramble the letters</p><div class="scrambled-word" id="scrambledWord"></div><div class="word-entry"><input id="wordInput" type="text" autocomplete="off" placeholder="Your guess" maxlength="8" aria-label="Enter unscrambled word"><button class="play-button" type="submit">Guess <b>↗</b></button></div><div class="word-feedback" id="wordFeedback" aria-live="polite"></div></form>`;
+  const input = document.getElementById("wordInput");
+  function nextWord() {
+    answer = words[Math.floor(Math.random() * words.length)];
+    let mixed = answer;
+    while (mixed === answer) mixed = answer.split("").sort(() => Math.random() - .5).join("");
+    document.getElementById("scrambledWord").textContent = mixed.split("").join(" ");
+    input.value = "";
+    input.focus();
+  }
+  stage.querySelector("form").addEventListener("submit", (event) => {
+    event.preventDefault();
+    if (input.value.trim().toUpperCase() === answer) {
+      score += answer.length * 10;
+      document.getElementById("wordScore").textContent = score;
+      document.getElementById("wordFeedback").textContent = "Nice! Next word…";
+      nextWord();
     } else {
-      lock = true;
-      setTimeout(()=>{ first.classList.remove("revealed"); first.textContent=""; button.classList.remove("revealed"); button.textContent=""; first=null; lock=false; },650);
+      document.getElementById("wordFeedback").textContent = "Not quite — try again.";
     }
   });
+  nextWord();
+  const timer = setInterval(() => {
+    time -= 1;
+    document.getElementById("wordTime").textContent = time;
+    if (time === 0) {
+      clearInterval(timer);
+      stage.querySelector(".word-game").innerHTML = `<p class="eyebrow">Final score</p><div class="game-result">${score}</div><button class="play-button restart-game" type="button">Play again <b>↻</b></button>`;
+      stage.querySelector(".restart-game").addEventListener("click", startWord);
+    }
+  }, 1000);
+  gameCleanup = () => clearInterval(timer);
 }
 
-function startSnake() {
-  title.textContent = "Neon Snake";
-  stage.innerHTML = `<div class="snake-wrap"><canvas id="snakeCanvas" width="360" height="360"></canvas><p>Use arrow keys or WASD</p></div>`;
-  const canvas = document.getElementById("snakeCanvas"), ctx=canvas.getContext("2d"), size=20;
-  let snake=[{x:8,y:8}], food={x:14,y:12}, dir={x:1,y:0};
+function startOrbit() {
+  title.textContent = "Orbit Dash";
+  stage.innerHTML = `<div class="orbit-game"><div class="game-meta"><span>Score <b id="orbitScore">0</b></span><span>Time <b id="orbitTime">30</b></span></div><canvas id="orbitCanvas" width="360" height="360" aria-label="Orbit Dash game"></canvas><div class="orbit-controls"><button data-lane="-1" aria-label="Move left">←</button><button data-lane="1" aria-label="Move right">→</button></div><p>Move between lanes and dodge the sparks.</p></div>`;
+  const canvas = document.getElementById("orbitCanvas"), ctx = canvas.getContext("2d");
+  let lane = 1, score = 0, time = 30, obstacles = [], ended = false;
   function draw() {
-    ctx.fillStyle="#090c10";ctx.fillRect(0,0,360,360);
-    ctx.strokeStyle="rgba(255,255,255,.025)";
-    for(let i=0;i<360;i+=size){ctx.beginPath();ctx.moveTo(i,0);ctx.lineTo(i,360);ctx.stroke();ctx.beginPath();ctx.moveTo(0,i);ctx.lineTo(360,i);ctx.stroke();}
-    ctx.fillStyle="#ff5dca";ctx.shadowBlur=12;ctx.shadowColor="#ff5dca";ctx.fillRect(food.x*size+4,food.y*size+4,size-8,size-8);ctx.shadowBlur=0;
-    snake.forEach((part,index)=>{ctx.fillStyle=index===0?"#66f2ff":"#8affc1";ctx.shadowBlur=index===0?12:0;ctx.shadowColor="#66f2ff";ctx.fillRect(part.x*size+2,part.y*size+2,size-4,size-4);});
+    ctx.fillStyle = "#090c10";
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    [60, 180, 300].forEach((x) => {
+      ctx.strokeStyle = "rgba(102,242,255,.13)";
+      ctx.beginPath(); ctx.arc(x, 310, 20, Math.PI, 0); ctx.stroke();
+    });
+    obstacles.forEach((obstacle) => {
+      ctx.fillStyle = "#ff5dca"; ctx.shadowColor = "#ff5dca"; ctx.shadowBlur = 12;
+      ctx.fillRect([60, 180, 300][obstacle.lane] - 9, obstacle.y, 18, 18);
+    });
+    ctx.fillStyle = "#66f2ff"; ctx.shadowColor = "#66f2ff"; ctx.shadowBlur = 18;
+    ctx.beginPath(); ctx.arc([60, 180, 300][lane], 310, 12, 0, Math.PI * 2); ctx.fill();
+    ctx.shadowBlur = 0;
   }
-  function step() {
-    const head={x:snake[0].x+dir.x,y:snake[0].y+dir.y};
-    if(head.x<0||head.y<0||head.x>=18||head.y>=18||snake.some(p=>p.x===head.x&&p.y===head.y)){snake=[{x:8,y:8}];dir={x:1,y:0};draw();return;}
-    snake.unshift(head);
-    if(head.x===food.x&&head.y===food.y){do{food={x:Math.floor(Math.random()*18),y:Math.floor(Math.random()*18)}}while(snake.some(p=>p.x===food.x&&p.y===food.y));}else snake.pop();
-    draw();
+  function move(amount) { lane = Math.max(0, Math.min(2, lane + amount)); }
+  function onKey(event) {
+    if (event.key === "ArrowLeft" || event.key.toLowerCase() === "a") move(-1);
+    if (event.key === "ArrowRight" || event.key.toLowerCase() === "d") move(1);
   }
-  document.onkeydown=(event)=>{
-    const key=event.key.toLowerCase();
-    if(["arrowup","w"].includes(key)&&dir.y!==1)dir={x:0,y:-1};
-    if(["arrowdown","s"].includes(key)&&dir.y!==-1)dir={x:0,y:1};
-    if(["arrowleft","a"].includes(key)&&dir.x!==1)dir={x:-1,y:0};
-    if(["arrowright","d"].includes(key)&&dir.x!==-1)dir={x:1,y:0};
+  document.addEventListener("keydown", onKey);
+  stage.querySelectorAll("[data-lane]").forEach((button) => button.addEventListener("click", () => move(Number(button.dataset.lane))));
+  const spawnTimer = setInterval(() => {
+    if (!ended) obstacles.push({ lane: Math.floor(Math.random() * 3), y: -20 });
+  }, 680);
+  const gameTimer = setInterval(() => {
+    if (ended) return;
+    if (obstacles.some((obstacle) => obstacle.lane === lane && obstacle.y > 285 && obstacle.y < 330)) {
+      ended = true;
+      stage.querySelector(".orbit-game").innerHTML = `<p class="eyebrow">Run over</p><div class="game-result">${score}</div><button class="play-button restart-game" type="button">Play again <b>↻</b></button>`;
+      stage.querySelector(".restart-game").addEventListener("click", () => { gameCleanup(); startOrbit(); });
+    } else {
+      time -= 1;
+      document.getElementById("orbitTime").textContent = time;
+      if (time === 0) {
+        ended = true;
+        stage.querySelector(".orbit-game").innerHTML = `<p class="eyebrow">Time's up</p><div class="game-result">${score}</div><button class="play-button restart-game" type="button">Play again <b>↻</b></button>`;
+        stage.querySelector(".restart-game").addEventListener("click", () => { gameCleanup(); startOrbit(); });
+      }
+    }
+  }, 1000);
+  const animation = setInterval(() => {
+    if (!ended) {
+      obstacles.forEach((obstacle) => { obstacle.y += 4; });
+      obstacles = obstacles.filter((obstacle) => obstacle.y < 360);
+      score += 1;
+      document.getElementById("orbitScore").textContent = score;
+      if (obstacles.some((obstacle) => obstacle.lane === lane && obstacle.y > 285 && obstacle.y < 330)) {
+        ended = true;
+        stage.querySelector(".orbit-game").innerHTML = `<p class="eyebrow">Run over</p><div class="game-result">${score}</div><button class="play-button restart-game" type="button">Play again <b>↻</b></button>`;
+        stage.querySelector(".restart-game").addEventListener("click", () => { gameCleanup(); startOrbit(); });
+      }
+      draw();
+    }
+  }, 50);
+  gameCleanup = () => {
+    clearInterval(spawnTimer);
+    clearInterval(gameTimer);
+    clearInterval(animation);
+    document.removeEventListener("keydown", onKey);
   };
-  draw(); window.snakeLoop=setInterval(step,120);
-}
-
-function startTicTacToe() {
-  title.textContent="Tic Tac Toe";
-  let board=Array(9).fill("");
-  stage.innerHTML=`<div><div class="ttt-game">${Array(9).fill("").map((_,i)=>`<button data-cell="${i}"></button>`).join("")}</div><div class="ttt-status" id="tttStatus">Your turn</div></div>`;
-  function winner(b) {
-    for(const line of [[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]]) if(b[line[0]]&&b[line[0]]===b[line[1]]&&b[line[0]]===b[line[2]]) return b[line[0]];
-    return b.every(Boolean)?"draw":null;
-  }
-  function botMove() {
-    const empty=board.map((v,i)=>v?"":i).filter(v=>v!== "");
-    if(!empty.length)return;
-    const move=empty[Math.floor(Math.random()*empty.length)];
-    board[move]="O";
-    const button=document.querySelector(`[data-cell="${move}"]`);
-    button.textContent="○";button.classList.add("o");
-  }
-  document.querySelectorAll(".ttt-game button").forEach(button=>button.onclick=()=>{
-    const i=Number(button.dataset.cell);
-    if(board[i])return;
-    board[i]="X";button.textContent="×";
-    let result=winner(board);
-    if(!result){botMove();result=winner(board);}
-    if(result){document.getElementById("tttStatus").textContent=result==="draw"?"It's a draw!":result==="X"?"You win!":"Bot wins!";setTimeout(()=>startTicTacToe(),1500);}
-  });
 }
