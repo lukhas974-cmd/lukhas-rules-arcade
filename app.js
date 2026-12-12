@@ -165,7 +165,8 @@ const gameNames = {
   tower: "Tower Stack",
   draw: "Quick Draw",
   color: "Color Clash",
-  night: "Night Watch"
+  night: "Night Watch",
+  rail: "Rail Runner"
 };
 const gameStarts = {
   snake: startSnake,
@@ -189,7 +190,8 @@ const gameStarts = {
   tower: startTower,
   draw: startQuickDraw,
   color: startColorClash,
-  night: startNightWatch
+  night: startNightWatch,
+  rail: startRailRunner
 };
 
 function openGame(game) {
@@ -1137,4 +1139,101 @@ function startNightWatch() {
   render();
   setRestart(startNightWatch);
   gameCleanup = () => { active = false; clearInterval(timer); };
+}
+
+function startRailRunner() {
+  const { canvas, context: ctx } = canvasShell(360, 480, "Switch tracks with ← → or swipe. Collect energy and avoid train cars.");
+  const lanes = [78, 180, 282];
+  const playerY = 370;
+  let lane = 1, playerX = lanes[lane], trains = [], energy = [], speed = 4, score = 0, frame = 0, active = true;
+  let animationFrame = 0, swipeStart = null;
+  const controls = document.createElement("div");
+  controls.className = "game-controls";
+  controls.innerHTML = `<button data-step="-1" aria-label="Switch left">←</button><button data-step="1" aria-label="Switch right">→</button>`;
+  canvas.after(controls);
+  controls.querySelectorAll("[data-step]").forEach((button) => button.addEventListener("click", () => {
+    lane = Math.max(0, Math.min(2, lane + Number(button.dataset.step)));
+  }));
+  const onKey = (event) => {
+    if (event.key === "ArrowLeft" || event.key === "a") { lane = Math.max(0, lane - 1); event.preventDefault(); }
+    if (event.key === "ArrowRight" || event.key === "d") { lane = Math.min(2, lane + 1); event.preventDefault(); }
+  };
+  const onPointerDown = (event) => { swipeStart = event.clientX; };
+  const onPointerUp = (event) => {
+    if (swipeStart === null) return;
+    const distance = event.clientX - swipeStart;
+    if (Math.abs(distance) > 24) lane = Math.max(0, Math.min(2, lane + (distance < 0 ? -1 : 1)));
+    swipeStart = null;
+  };
+  function draw() {
+    const background = ctx.createLinearGradient(0, 0, 0, canvas.height);
+    background.addColorStop(0, "#111a2b"); background.addColorStop(1, "#22233b");
+    ctx.fillStyle = background; ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.fillStyle = "#293244"; ctx.fillRect(26, 0, 308, 480);
+    ctx.strokeStyle = "#6b7787"; ctx.lineWidth = 3;
+    lanes.forEach((center) => {
+      ctx.beginPath(); ctx.moveTo(center - 34, 0); ctx.lineTo(center - 34, 480); ctx.moveTo(center + 34, 0); ctx.lineTo(center + 34, 480); ctx.stroke();
+    });
+    ctx.strokeStyle = "rgba(255,255,255,.2)"; ctx.lineWidth = 2;
+    for (let y = (frame * speed) % 46 - 46; y < 480; y += 46) {
+      ctx.beginPath(); ctx.moveTo(26, y); ctx.lineTo(334, y); ctx.stroke();
+    }
+    energy.forEach((coin) => {
+      ctx.beginPath(); ctx.arc(lanes[coin.lane], coin.y, 11, 0, Math.PI * 2);
+      ctx.fillStyle = "#ffd166"; ctx.fill(); ctx.strokeStyle = "#fff1b0"; ctx.lineWidth = 2; ctx.stroke();
+      ctx.fillStyle = "#77521d"; ctx.fillRect(lanes[coin.lane] - 2, coin.y - 5, 4, 10);
+    });
+    trains.forEach((train) => {
+      const x = lanes[train.lane] - 29;
+      ctx.fillStyle = "#f36b69"; ctx.fillRect(x, train.y, 58, 106);
+      ctx.fillStyle = "#ffd49b"; ctx.fillRect(x + 8, train.y + 13, 42, 30);
+      ctx.fillStyle = "#933f5a"; ctx.fillRect(x + 6, train.y + 55, 46, 8);
+      ctx.fillStyle = "#542c46"; ctx.fillRect(x + 8, train.y + 76, 11, 18); ctx.fillRect(x + 39, train.y + 76, 11, 18);
+    });
+    ctx.fillStyle = "#59e1d2";
+    ctx.fillRect(playerX - 18, playerY, 36, 44);
+    ctx.fillStyle = "#173b4a"; ctx.fillRect(playerX - 12, playerY + 8, 24, 11);
+    ctx.fillStyle = "#f4fbff"; ctx.fillRect(playerX - 8, playerY + 11, 5, 4); ctx.fillRect(playerX + 3, playerY + 11, 5, 4);
+    ctx.fillStyle = "#ffca70"; ctx.fillRect(playerX - 14, playerY + 44, 10, 7); ctx.fillRect(playerX + 4, playerY + 44, 10, 7);
+  }
+  function tick() {
+    if (!active) return;
+    frame += 1;
+    speed = Math.min(9, speed + .001);
+    if (frame % 58 === 0) {
+      const first = randomInt(0, 2), blocked = [first];
+      if (Math.random() > .5) blocked.push((first + randomInt(1, 2)) % 3);
+      blocked.forEach((trainLane) => trains.push({ lane: trainLane, y: -115 }));
+      const safeLanes = [0, 1, 2].filter((candidate) => !blocked.includes(candidate));
+      energy.push({ lane: safeLanes[randomInt(0, safeLanes.length - 1)], y: -35 });
+    }
+    trains.forEach((train) => { train.y += speed; });
+    energy.forEach((coin) => { coin.y += speed; });
+    playerX += (lanes[lane] - playerX) * .28;
+    if (trains.some((train) => Math.abs(playerX - lanes[train.lane]) < 40 && train.y + 106 > playerY && train.y < playerY + 50)) {
+      active = false;
+      gameMessage(`Run over — ${score} points. Restart to hit the tracks again.`);
+    }
+    energy = energy.filter((coin) => {
+      if (coin.lane === lane && Math.abs(coin.y - (playerY + 20)) < 34) { score += 50; setScore(score); return false; }
+      return coin.y < canvas.height + 16;
+    });
+    trains = trains.filter((train) => train.y < canvas.height + 110);
+    if (frame % 7 === 0) { score += 1; setScore(score); }
+    draw();
+    if (active) animationFrame = requestAnimationFrame(tick);
+  }
+  canvas.addEventListener("pointerdown", onPointerDown);
+  canvas.addEventListener("pointerup", onPointerUp);
+  document.addEventListener("keydown", onKey);
+  setRestart(startRailRunner);
+  draw();
+  animationFrame = requestAnimationFrame(tick);
+  gameCleanup = () => {
+    active = false;
+    cancelAnimationFrame(animationFrame);
+    canvas.removeEventListener("pointerdown", onPointerDown);
+    canvas.removeEventListener("pointerup", onPointerUp);
+    document.removeEventListener("keydown", onKey);
+  };
 }

@@ -410,6 +410,7 @@ main { max-width:none;width:100%;min-width:0;margin:0;padding:0 0 60px }
 .preview-reaction { background-color: #3a1c38; }
 .preview-simon { background-color: #1d2735; }
 .preview-rps { background-color: #352821; }
+.preview-rail { background-color: #152938; }
 .badge.quick { color: #ffcc70; background: rgba(255,204,112,.12); }
 .arcade-game { width: min(100%, 400px); text-align: center; }
 .arcade-canvas {
